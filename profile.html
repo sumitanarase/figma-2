@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Profile · Lumora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Chivo+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   LUMORA · PROFILE
+
+   The original was an account settings page wearing a profile's clothes:
+   email, phone, gender, board, school, billing amount — all large, all first.
+   Nothing on it was worth showing anyone.
+
+   Same content, re-ranked by one question: what is this page FOR?
+   For a 14-year-old it is an identity object. So:
+
+     · IDENTITY   — banner, stats, tier. Big, and shareable.
+     · TROPHIES   — the star. Rarity, scarcity, and the ones you haven't got.
+     · ABOUT      — who they are, in their words.
+     · ACCOUNT    — email, phone, billing. Present, quiet, and private.
+
+   Type and colour carried over from the dashboard so the two pages are
+   obviously the same product.
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --v800:#2E1065; --v700:#4C1D95; --v600:#5B21E8; --v500:#6D28F5;
+  --v400:#8B5CF8; --v300:#B49BFB; --v200:#DDD2FE; --v100:#EDE6FE; --v50:#F7F4FF;
+  --bg:#F6F4FD; --card:#FFFFFF; --cardAlt:#FBFAFF;
+  --ink:#1A1235; --ink2:#4A4468; --ink3:#8B85A3; --ink4:#B7B2C7;
+  --line:#EDEAF7; --line2:#F5F3FB; --track:#EBE7F7;
+  --gold:#FFB020; --goldL:#FFF3DA; --goldD:#B87700;
+  --ok:#10B981; --okL:#E4FAF1; --bad:#F43F5E; --badL:#FFEDF0;
+  --warn:#F59E0B; --warnL:#FEF5E4;
+  --phy:#7C3AED; --phyL:#F1EAFE;
+  --mat:#3B82F6; --matL:#E8F1FE;
+  --che:#F43F5E; --cheL:#FFEDF0;
+  --bio:#10B981; --bioL:#E4FAF1;
+  /* rarity — the whole point of a trophy case is that not all trophies are equal */
+  --com:#94A3B8; --comL:#F1F5F9;
+  --rar:#3B82F6; --rarL:#E8F1FE;
+  --epi:#A855F7; --epiL:#F5EBFE;
+  --leg:#FFB020; --legL:#FFF3DA;
+  --ez:cubic-bezier(.22,.68,.25,1);
+  --spring:cubic-bezier(.34,1.56,.5,1);
+  --sh1:0 1px 2px rgba(26,18,53,.04);
+  --sh2:0 2px 8px rgba(26,18,53,.045), 0 14px 30px -18px rgba(26,18,53,.2);
+  --sh3:0 12px 26px -8px rgba(26,18,53,.14), 0 32px 60px -30px rgba(46,16,101,.42);
+  --shV:0 14px 34px -10px rgba(109,40,245,.5);
+  --sbW:236px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  transition:background .4s var(--ez),color .4s var(--ez)}
+h1,h2,h3,h4{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.028em}
+p{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+a{text-decoration:none;color:inherit}
+svg{display:block}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+::selection{background:var(--v200)}
+:focus{outline:none}
+:focus-visible{outline:2.5px solid var(--v500);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.mono{font-family:'Chivo Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+
+.app{display:flex;min-height:100vh}
+
+/* ══════ SIDEBAR — same language as the dashboard ══════ */
+.sb{width:var(--sbW);flex-shrink:0;background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 13px 15px;position:sticky;top:0;height:100vh;z-index:40;
+  transition:background .4s var(--ez)}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 7px 20px;text-decoration:none;color:inherit}
+.bm{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--v400),var(--v600));box-shadow:var(--shV);
+  transition:transform .45s var(--spring)}
+.bm:hover{transform:rotate(-12deg) scale(1.08)}
+.bn{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.045em}
+
+.nav{display:flex;flex-direction:column;gap:1px}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:var(--ink2);
+  font-weight:500;font-size:13.5px;position:relative;transition:.2s var(--ez);width:100%;text-align:left}
+.ni svg{width:18px;height:18px;flex-shrink:0;color:var(--ink3);transition:.2s var(--ez)}
+.ni:hover{background:var(--v50);color:var(--v600)}
+.ni:hover svg{color:var(--v500)}
+.ni.on{background:var(--v100);color:var(--v700);font-weight:700}
+.ni.on svg{color:var(--v600)}
+.ni.on::before{content:'';position:absolute;left:-13px;top:9px;bottom:9px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--v600)}
+.nb{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:var(--bad);
+  color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.nb.hot{background:var(--gold);color:#3A2400}
+.nd{height:1px;background:var(--line);margin:10px 6px}
+
+.sbFoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.novaCard{border:1px solid var(--line);border-radius:15px;padding:12px;
+  background:linear-gradient(155deg,var(--card),var(--v50));display:flex;flex-direction:column;gap:9px}
+.novaTop{display:flex;align-items:center;gap:9px}
+.novaMini{width:34px;height:34px;flex-shrink:0}
+.novaT{font-size:12.5px;font-weight:700;line-height:1.2}
+.novaS{font-size:10.5px;color:var(--ink3)}
+.novaB{height:5px;background:var(--track);border-radius:999px;overflow:hidden}
+.novaB i{display:block;height:100%;width:68%;border-radius:999px;
+  background:linear-gradient(90deg,var(--v400),var(--gold))}
+.novaX{font-size:10px;color:var(--ink3);font-family:'Chivo Mono',monospace;text-align:right}
+
+.pro{border-radius:16px;padding:14px;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,var(--v600),var(--v800))}
+.pro::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(110px 70px at 86% -8%,rgba(255,176,32,.42),transparent 70%)}
+.proT{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;
+  font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.proS{position:relative;font-size:10.5px;color:#CBBEFB;line-height:1.45;margin:5px 0 11px}
+.proB{position:relative;width:100%;padding:9px;border-radius:10px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,#FFC53D,var(--gold));color:#3A2400;transition:.2s var(--spring)}
+.proB:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,176,32,.5)}
+
+.menuB{display:none;width:36px;height:36px;border-radius:10px;background:var(--v50);
+  place-items:center;color:var(--ink2)}
+@media(max-width:1000px){
+  .sb{position:fixed;left:-100%;transition:left .3s var(--ez)}
+  .sb.open{left:0}
+  .menuB{display:grid!important}
+}
+
+/* ══════ TOPBAR ══════ */
+.body{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:64px;flex-shrink:0;background:color-mix(in srgb,var(--card) 86%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:12px;padding:0 22px;position:sticky;top:0;z-index:38}
+.srch{flex:1;max-width:560px;position:relative}
+.srch input{width:100%;padding:11px 14px 11px 40px;border-radius:12px;border:1.5px solid transparent;
+  background:var(--v50);font-size:13.5px;outline:none;transition:.2s var(--ez)}
+.srch input::placeholder{color:var(--ink3)}
+.srch input:focus{background:var(--card);border-color:var(--v300);box-shadow:0 0 0 4px rgba(109,40,245,.09)}
+.srch .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.tbR{display:flex;align-items:center;gap:9px;margin-left:auto}
+.ib{width:36px;height:36px;border-radius:11px;background:var(--v50);display:grid;place-items:center;
+  color:var(--ink2);position:relative;transition:.2s var(--ez)}
+.ib:hover{background:var(--v100);color:var(--v600)}
+.ib .d{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;
+  background:var(--bad);border:2px solid var(--card)}
+/* PRO chip — the plan is a badge here, not a price tag */
+.proChip{display:flex;align-items:center;gap:7px;padding:8px 15px;border-radius:11px;
+  background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400;font-size:12.5px;
+  font-weight:800;letter-spacing:.03em;box-shadow:0 6px 16px -4px rgba(255,176,32,.55);
+  transition:.2s var(--spring)}
+.proChip:hover{transform:translateY(-2px);box-shadow:0 12px 24px -6px rgba(255,176,32,.65)}
+.avT{position:relative;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:15px;font-family:'Bricolage Grotesque',sans-serif;
+  background:linear-gradient(140deg,var(--v400),var(--v600));cursor:pointer}
+.avT::after{content:'';position:absolute;inset:-3px;border-radius:15px;border:2px solid var(--gold)}
+@media(max-width:700px){.proChip span{display:none}.proChip{padding:8px 11px}}
+
+.page{padding:22px;display:flex;flex-direction:column;gap:20px;max-width:1320px;width:100%;margin:0 auto}
+@media(max-width:900px){.page{padding:16px}}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ★ IDENTITY BANNER
+   The original hero led with an email address, a phone number and a price.
+   This one leads with who you are on the platform and how you're doing.
+   ══════════════════════════════════════════════════════════════════════════ */
+.hero{position:relative;border-radius:24px;overflow:hidden;padding:24px;
+  background:linear-gradient(118deg,#221056 0%,var(--v700) 40%,#6D28F5 78%,#7E22CE 100%);
+  box-shadow:0 20px 46px -18px rgba(46,16,101,.6)}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(560px 280px at 6% 116%,rgba(255,176,32,.22),transparent 62%),
+             radial-gradient(520px 300px at 94% -24%,rgba(139,92,248,.55),transparent 62%)}
+.hero::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(1.6px 1.6px at 22% 24%,#fff,transparent),
+    radial-gradient(1.3px 1.3px at 66% 12%,#fff,transparent),
+    radial-gradient(1.7px 1.7px at 86% 58%,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 40% 82%,#fff,transparent)}
+.hTop{position:relative;z-index:2;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+
+/* avatar — tier ring, level pip, and the edit affordance where you'd expect it */
+.avWrap{position:relative;flex-shrink:0}
+.avBig{width:104px;height:104px;border-radius:28px;overflow:hidden;position:relative;
+  background:linear-gradient(150deg,#A78BFA,#6D28F5);border:3px solid rgba(255,197,61,.8);
+  box-shadow:0 14px 32px -8px rgba(0,0,0,.55)}
+.avEdit{position:absolute;right:-4px;bottom:-4px;width:32px;height:32px;border-radius:11px;
+  display:grid;place-items:center;background:#fff;color:var(--v600);
+  box-shadow:0 6px 14px rgba(0,0,0,.35);transition:.2s var(--spring)}
+.avEdit:hover{transform:scale(1.12) rotate(-8deg)}
+.lvPip{position:absolute;left:-6px;top:-6px;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400;
+  font-family:'Chivo Mono',monospace;font-size:10.5px;font-weight:700;
+  box-shadow:0 4px 12px rgba(0,0,0,.35)}
+
+.hWho{flex:1;min-width:230px}
+.hName{font-size:31px;color:#fff;letter-spacing:-.04em;line-height:1.08}
+.hTags{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
+.tagG{padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.28);color:#fff;font-size:12px;font-weight:700}
+.tagS{font-size:12.5px;color:#C9BCF7}
+.tagLive{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:rgba(74,222,128,.16);border:1px solid rgba(74,222,128,.42);color:#86EFAC;
+  font-size:11.5px;font-weight:700}
+.dt{width:6px;height:6px;border-radius:50%;background:#4ADE80;
+  box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pl 2.2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+
+.hActs{display:flex;gap:9px;margin-left:auto;flex-wrap:wrap}
+@media(max-width:820px){.hActs{margin-left:0;width:100%}}
+.hBtn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;
+  font-size:13px;font-weight:800;transition:.22s var(--spring)}
+.hBtn.pri{background:#fff;color:var(--v700);box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.hBtn.pri:hover{transform:translateY(-3px);box-shadow:0 18px 34px -10px rgba(0,0,0,.5)}
+.hBtn.sec{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.24);color:#fff}
+.hBtn.sec:hover{background:rgba(255,255,255,.24)}
+
+/* stat strip — the five numbers that actually say how this student is doing */
+.hStats{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+@media(max-width:900px){.hStats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.hStats{grid-template-columns:1fr 1fr}}
+.hS{padding:13px 14px;border-radius:15px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.17);backdrop-filter:blur(8px);transition:.22s var(--ez)}
+.hS:hover{background:rgba(255,255,255,.17);transform:translateY(-3px)}
+.hSN{font-family:'Chivo Mono',monospace;font-size:23px;font-weight:700;color:#fff;
+  letter-spacing:-.05em;line-height:1;display:flex;align-items:baseline;gap:4px}
+.hSN small{font-size:11px;color:#C9BCF7;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.hSL{font-size:10.5px;color:#C9BCF7;margin-top:6px;font-weight:600;letter-spacing:.02em}
+.hSN.gold{color:#FFD98A}
+.hSN.fire{color:#FDBA74}
+
+/* plan strip — kept, but folded to the foot where a plan belongs */
+.hPlan{position:relative;z-index:2;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14)}
+.hChips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.17);color:#DCD3FC;
+  font-size:11.5px;font-weight:600;transition:.2s var(--ez)}
+.chip:hover{background:rgba(255,255,255,.2);color:#fff}
+.hPrice{margin-left:auto;display:flex;align-items:center;gap:12px}
+.hPriceN{font-family:'Chivo Mono',monospace;font-size:15px;font-weight:700;color:#fff}
+.hPriceN small{font-size:11px;color:#C9BCF7;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+@media(max-width:820px){.hPrice{margin-left:0;width:100%;justify-content:space-between}}
+
+/* ══════ TABS ══════ */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;display:flex;align-items:center;gap:8px;padding:13px 16px;
+  font-size:13.5px;font-weight:700;color:var(--ink3);white-space:nowrap;transition:.2s var(--ez)}
+.tab svg{width:16px;height:16px}
+.tab:hover{color:var(--v600)}
+.tab.on{color:var(--v600)}
+.tab.on::after{content:'';position:absolute;left:10px;right:10px;bottom:-1px;height:2.5px;
+  border-radius:3px 3px 0 0;background:var(--v600)}
+.tab .cnt{font-family:'Chivo Mono',monospace;font-size:10.5px;font-weight:700;padding:2px 7px;
+  border-radius:999px;background:var(--v100);color:var(--v600)}
+.pane{display:none}
+.pane.on{display:block;animation:fadeUp .38s var(--ez)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}}
+
+/* ══════ SHARED PANELS ══════ */
+.grid2{display:grid;grid-template-columns:1fr 352px;gap:18px;align-items:start}
+@media(max-width:1080px){.grid2{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh2)}
+.cH{display:flex;align-items:center;gap:11px;padding:16px 18px 0}
+.cHI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.cH h2{font-size:15.5px}
+.cH .sub{font-size:11.5px;color:var(--ink3);margin-top:2px;font-weight:400}
+.cAct{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;
+  color:var(--v600);padding:6px 10px;border-radius:9px;transition:.18s var(--ez)}
+.cAct:hover{background:var(--v50)}
+.cB{padding:16px 18px 18px}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ★ SIGNATURE — THE TROPHY CASE
+   The original showed four achievements as four grey rows. A trophy you
+   can't see the rarity of isn't a trophy, it's a log entry. Here every
+   piece has a tier, a mint date, and a scarcity figure — and the ones you
+   HAVEN'T earned are shown with how close you are, because near-misses are
+   the most motivating thing you can put in front of a 14-year-old.
+   ══════════════════════════════════════════════════════════════════════════ */
+.trTop{display:flex;align-items:center;gap:10px;padding:16px 18px 0;flex-wrap:wrap}
+.trSeg{margin-left:auto;display:flex;gap:2px;background:var(--v50);border:1px solid var(--line);
+  border-radius:10px;padding:3px}
+.trSeg button{padding:5px 12px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--ink3);
+  transition:.18s var(--ez)}
+.trSeg button:hover{color:var(--v600)}
+.trSeg button.on{background:var(--card);color:var(--v600);box-shadow:var(--sh1)}
+.trG{display:grid;grid-template-columns:repeat(auto-fill,minmax(192px,1fr));gap:12px;padding:16px 18px 18px}
+.tr{position:relative;border-radius:17px;padding:15px;overflow:hidden;text-align:left;
+  border:1.5px solid var(--line);background:var(--cardAlt);transition:.26s var(--spring)}
+.tr:hover{transform:translateY(-5px);box-shadow:var(--sh3)}
+/* each rarity gets its own light — that's the whole reason to have rarity */
+.tr.got::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(150px 90px at 88% -14%,var(--glow),transparent 68%)}
+.tr.got{border-color:var(--tint)}
+.tr.locked{opacity:.72}
+.trIco{position:relative;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  font-size:25px;background:var(--tintL);border:1px solid var(--tint)}
+.tr.locked .trIco{background:var(--line2);border-color:var(--line);filter:grayscale(1);font-size:21px}
+.trR{position:absolute;top:14px;right:14px;font-size:8.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--tintL);color:var(--tint)}
+.tr.locked .trR{background:var(--line2);color:var(--ink4)}
+.trN{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:14.5px;font-weight:800;
+  letter-spacing:-.025em;margin-top:12px}
+.trD{position:relative;font-size:11.5px;color:var(--ink3);margin-top:4px;line-height:1.4;min-height:32px}
+.trF{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink4)}
+.trDate{font-family:'Chivo Mono',monospace;font-weight:700}
+/* scarcity — "only 11% have this" is worth more than the badge art */
+.trPct{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--tint)}
+.trBar{position:relative;height:6px;border-radius:999px;background:var(--track);
+  overflow:hidden;margin-top:12px}
+.trBar i{display:block;height:100%;width:0;border-radius:999px;background:var(--v500);
+  transition:width 1.1s var(--ez)}
+.trProg{position:relative;display:flex;justify-content:space-between;margin-top:7px;
+  font-size:10.5px;color:var(--ink3);font-family:'Chivo Mono',monospace;font-weight:700}
+.trNear{border-color:var(--v400)!important;background:linear-gradient(160deg,var(--v50),var(--card))}
+.trNearTag{position:absolute;top:14px;right:14px;font-size:8.5px;font-weight:800;letter-spacing:.09em;
+  text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--v600);color:#fff}
+.trSum{display:flex;align-items:center;gap:14px;padding:0 18px 16px;flex-wrap:wrap}
+.trSumB{flex:1;min-width:180px;height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+.trSumB i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--v500),var(--gold));transition:width 1.3s var(--ez)}
+.trSumT{font-size:12px;color:var(--ink3)}
+.trSumT b{font-family:'Chivo Mono',monospace;color:var(--ink);font-weight:700}
+
+/* ══════ ABOUT / FACT ROWS ══════ */
+.bio{font-size:13.5px;color:var(--ink2);line-height:1.65;padding:14px 16px;border-radius:14px;
+  background:var(--v50);border-left:3px solid var(--v400)}
+.facts{margin-top:15px}
+.fact{display:flex;align-items:center;gap:12px;padding:11px 2px}
+.fact+.fact{border-top:1px solid var(--line2)}
+.factK{font-size:12.5px;color:var(--ink3);width:92px;flex-shrink:0;font-weight:500}
+.factV{font-size:13.5px;font-weight:700;letter-spacing:-.012em}
+.factV.mut{font-weight:600;color:var(--ink2)}
+.subj{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.sPill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  font-size:11.5px;font-weight:700}
+/* a private field is marked as private, not just printed */
+.priv{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;
+  font-weight:700;color:var(--ink4);padding:3px 8px;border-radius:7px;background:var(--line2)}
+
+/* ══════ PREFERENCES ══════ */
+.pref{display:flex;align-items:center;gap:12px;padding:12px 2px}
+.pref+.pref{border-top:1px solid var(--line2)}
+.prefI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:15px;flex-shrink:0}
+.prefN{font-size:13px;font-weight:700;letter-spacing:-.012em}
+.prefS{font-size:11px;color:var(--ink3);margin-top:1px}
+.prefV{margin-left:auto}
+.prefV select{appearance:none;padding:7px 30px 7px 12px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--cardAlt);font-size:12.5px;font-weight:700;cursor:pointer;transition:.18s var(--ez);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238B85A3' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
+.prefV select:hover{border-color:var(--v300)}
+.prefV select:focus{border-color:var(--v500);box-shadow:0 0 0 3px rgba(109,40,245,.12)}
+
+/* ══════ SIDE CARDS ══════ */
+.planC{position:relative;border-radius:18px;padding:18px;overflow:hidden;
+  background:linear-gradient(158deg,var(--v600),var(--v800));border:1px solid rgba(255,176,32,.34)}
+.planC::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(160px 100px at 86% -8%,rgba(255,176,32,.36),transparent 70%)}
+.planT{position:relative;display:flex;align-items:center;gap:8px;font-family:'Bricolage Grotesque',sans-serif;
+  font-size:15px;font-weight:800;color:#fff}
+.planP{position:relative;font-family:'Chivo Mono',monospace;font-size:28px;font-weight:700;color:#fff;
+  letter-spacing:-.045em;margin-top:12px;display:flex;align-items:baseline;gap:6px}
+.planP small{font-size:11.5px;color:#C9BCF7;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.planR{position:relative;font-size:11.5px;color:#C9BCF7;margin-top:6px}
+.planL{position:relative;margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.planL li{display:flex;align-items:center;gap:9px;font-size:12px;color:#DCD3FC}
+.planL svg{width:15px;height:15px;color:#86EFAC;flex-shrink:0}
+.planB{position:relative;width:100%;margin-top:16px;padding:11px;border-radius:11px;font-size:12.5px;
+  font-weight:800;background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400;
+  transition:.2s var(--spring)}
+.planB:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(255,176,32,.5)}
+
+.refC{text-align:center;padding:18px}
+.refI{font-size:40px}
+.refT{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:800;margin-top:8px}
+.refS{font-size:12px;color:var(--ink3);margin-top:5px;line-height:1.5}
+.code{display:flex;align-items:center;gap:9px;margin-top:14px;padding:11px 13px;border-radius:12px;
+  background:var(--v50);border:1.5px dashed var(--v300)}
+.codeV{flex:1;font-family:'Chivo Mono',monospace;font-size:15px;font-weight:700;color:var(--v600);
+  letter-spacing:.06em}
+.codeB{padding:7px 13px;border-radius:9px;background:var(--v600);color:#fff;font-size:11.5px;font-weight:800;
+  transition:.2s var(--ez)}
+.codeB:hover{background:var(--v700)}
+
+/* ══════ TEST HISTORY ══════ */
+.thH{display:grid;grid-template-columns:1fr 108px 92px 76px 66px;gap:12px;padding:0 18px 9px;
+  font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4)}
+.thR{display:grid;grid-template-columns:1fr 108px 92px 76px 66px;gap:12px;align-items:center;
+  padding:12px 18px;transition:.18s var(--ez);width:100%;text-align:left}
+.thR:hover{background:var(--v50)}
+.thR+.thR{border-top:1px solid var(--line2)}
+.thN{font-size:13px;font-weight:700;letter-spacing:-.012em}
+.thS{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ink3)}
+.thDot{width:7px;height:7px;border-radius:2.5px}
+.thM{font-family:'Chivo Mono',monospace;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.thSc{font-family:'Chivo Mono',monospace;font-size:14px;font-weight:700}
+.thX{font-family:'Chivo Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ok);text-align:right}
+@media(max-width:820px){
+  .thH{display:none}
+  .thR{grid-template-columns:1fr auto;gap:8px}
+  .thR>.thM{display:none}
+}
+
+/* ══════ ACCOUNT ══════ */
+.acc{display:flex;align-items:center;gap:12px;padding:13px 2px}
+.acc+.acc{border-top:1px solid var(--line2)}
+.accI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:15px;
+  background:var(--v50);flex-shrink:0}
+.accK{font-size:11.5px;color:var(--ink3);font-weight:500}
+.accV{font-size:13.5px;font-weight:700;margin-top:1px;letter-spacing:-.012em}
+.accB{margin-left:auto;padding:7px 13px;border-radius:9px;border:1.5px solid var(--line);
+  font-size:11.5px;font-weight:700;color:var(--ink2);transition:.18s var(--ez)}
+.accB:hover{border-color:var(--v300);color:var(--v600)}
+.note{display:flex;gap:11px;padding:13px 15px;border-radius:14px;background:var(--warnL);
+  border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);margin-top:15px}
+.noteI{font-size:17px;flex-shrink:0}
+.noteT{font-size:12.5px;font-weight:800}
+.noteS{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.55}
+
+/* ══════ SHARE CARD ══════ */
+.ov{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;
+  background:rgba(10,5,26,.82);backdrop-filter:blur(14px)}
+.ov.on{display:grid}
+.ov.on .ovIn{animation:ovIn .45s var(--spring)}
+@keyframes ovIn{from{opacity:0;transform:translateY(22px) scale(.96)}}
+.ovIn{width:100%;max-width:376px}
+.shIn{border-radius:24px;padding:2px;
+  background:linear-gradient(150deg,#FFC53D,#7A5200 26%,#2E2158 50%,#6D28F5 76%,#FFE9A8);
+  box-shadow:0 34px 70px -18px rgba(0,0,0,.8)}
+.shCard{position:relative;border-radius:22px;overflow:hidden;padding:24px 22px 20px;
+  background:linear-gradient(165deg,#2A1A66,#140C33 54%,#1D1244)}
+.shCard::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.4;
+  background:repeating-linear-gradient(115deg,transparent 0 7px,rgba(255,255,255,.04) 7px 8px)}
+.shTop{position:relative;display:flex;align-items:center;gap:12px}
+.shAv{width:54px;height:54px;border-radius:16px;overflow:hidden;flex-shrink:0;
+  background:linear-gradient(140deg,#A78BFA,#6D28F5);border:2px solid rgba(255,197,61,.75)}
+.shNm{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:800;color:#fff;
+  letter-spacing:-.035em;line-height:1.1}
+.shTier{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 9px;border-radius:999px;
+  background:rgba(255,197,61,.16);border:1px solid rgba(255,197,61,.42);font-size:10px;
+  font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#FFE9A8}
+.shBig{position:relative;margin-top:20px;display:flex;align-items:flex-end;gap:11px}
+.shBigN{font-family:'Bricolage Grotesque',sans-serif;font-size:64px;font-weight:800;line-height:.82;
+  letter-spacing:-.055em;color:#fff;text-shadow:0 0 44px rgba(139,92,248,.8)}
+.shBigL{font-size:11.5px;color:#A79ED0;margin-bottom:8px;line-height:1.3}
+.shPods{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+.shPod{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:10px}
+.shPodN{font-family:'Chivo Mono',monospace;font-size:17px;font-weight:700;color:#fff;letter-spacing:-.04em}
+.shPodL{font-size:9.5px;color:#8C82B4;margin-top:3px}
+.shFoot{position:relative;display:flex;align-items:center;justify-content:space-between;
+  margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
+.shBrand{display:flex;align-items:center;gap:7px;font-family:'Bricolage Grotesque',sans-serif;
+  font-size:14px;font-weight:800;color:#fff;letter-spacing:-.04em}
+.shId{font-family:'Chivo Mono',monospace;font-size:9.5px;color:#6E639C;text-align:right;line-height:1.5}
+.shActs{display:flex;gap:9px;margin-top:14px}
+.shBtn{flex:1;padding:12px;border-radius:12px;font-size:13px;font-weight:800;transition:.2s var(--spring)}
+.shBtn.pri{background:linear-gradient(135deg,#FFC53D,#FFA318);color:#3A2400}
+.shBtn.pri:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(255,163,24,.45)}
+.shBtn.sec{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.shBtn.sec:hover{background:rgba(255,255,255,.22)}
+
+/* ══════ FEEDBACK ══════ */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:120}
+.cft{position:fixed;width:8px;height:12px;border-radius:2px;opacity:0}
+@keyframes cfall{0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,150%);z-index:125;
+  display:flex;align-items:center;gap:11px;padding:12px 17px;border-radius:15px;
+  background:#1A1235;color:#fff;box-shadow:0 18px 44px -12px rgba(0,0,0,.6);
+  transition:transform .42s var(--spring);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.ti{font-size:19px}
+.toast b{display:block;font-size:13px;font-weight:700}
+.toast span{font-size:11.5px;color:#B7B2C7}
+
+/* ══════ ICON RAIL — full labels only on Dashboard; hover expands overlay ══════ */
+.sb.sb-rail{
+  width:72px;padding:18px 10px 15px;overflow:hidden;z-index:45;
+  transition:width .28s var(--ez),padding .28s var(--ez),margin .28s var(--ez),box-shadow .28s var(--ez);
+}
+.sb.sb-rail .brand{justify-content:center;padding:2px 0 18px;gap:0}
+.sb.sb-rail .bn,
+.sb.sb-rail .novaT,.sb.sb-rail .novaS,.sb.sb-rail .novaX,.sb.sb-rail .novaB,
+.sb.sb-rail .proS,.sb.sb-rail .proB,
+.sb.sb-rail .rLvT,.sb.sb-rail .rLvS{display:none!important}
+.sb.sb-rail .rLv{justify-content:center;padding:10px;gap:0}
+.sb.sb-rail .ni{
+  justify-content:center;padding:11px;gap:0;font-size:0;letter-spacing:0;
+  position:relative;overflow:visible
+}
+.sb.sb-rail .ni svg{width:18px;height:18px;margin:0 auto}
+.sb.sb-rail .ni .nb{
+  position:absolute;top:2px;right:2px;margin:0;font-size:9px;min-width:16px;height:16px;padding:0 4px
+}
+.sb.sb-rail .ni.on::before{left:0;top:8px;bottom:8px}
+.sb.sb-rail .novaCard,.sb.sb-rail .pro{padding:10px;align-items:center}
+.sb.sb-rail .novaTop{justify-content:center}
+.sb.sb-rail .proT{
+  justify-content:center;overflow:hidden;white-space:nowrap;max-width:28px;margin:0 auto;
+  font-size:16px;line-height:1.2
+}
+.sb.sb-rail:hover,.sb.sb-rail:focus-within{
+  width:236px;padding:18px 13px 15px;margin-right:-164px;
+  box-shadow:var(--sh3,0 12px 26px -8px rgba(26,18,53,.14),0 32px 60px -30px rgba(46,16,101,.42));
+  overflow:visible
+}
+.sb.sb-rail:hover .brand,.sb.sb-rail:focus-within .brand{
+  justify-content:flex-start;padding:2px 7px 20px;gap:9px
+}
+.sb.sb-rail:hover .bn,.sb.sb-rail:focus-within .bn{display:inline!important}
+.sb.sb-rail:hover .novaT,.sb.sb-rail:focus-within .novaT,
+.sb.sb-rail:hover .novaS,.sb.sb-rail:focus-within .novaS{display:block!important}
+.sb.sb-rail:hover .novaX,.sb.sb-rail:focus-within .novaX{display:block!important}
+.sb.sb-rail:hover .novaB,.sb.sb-rail:focus-within .novaB{display:block!important}
+.sb.sb-rail:hover .proS,.sb.sb-rail:focus-within .proS{display:block!important}
+.sb.sb-rail:hover .proB,.sb.sb-rail:focus-within .proB{display:block!important}
+.sb.sb-rail:hover .rLvT,.sb.sb-rail:focus-within .rLvT,
+.sb.sb-rail:hover .rLvS,.sb.sb-rail:focus-within .rLvS{display:inline!important}
+.sb.sb-rail:hover .rLv,.sb.sb-rail:focus-within .rLv{justify-content:flex-start;padding:11px;gap:11px}
+.sb.sb-rail:hover .ni,.sb.sb-rail:focus-within .ni{
+  justify-content:flex-start;padding:9px 11px;gap:11px;font-size:13.5px
+}
+.sb.sb-rail:hover .ni svg,.sb.sb-rail:focus-within .ni svg{margin:0}
+.sb.sb-rail:hover .ni .nb,.sb.sb-rail:focus-within .ni .nb{
+  position:static;margin-left:auto;min-width:19px;height:19px;padding:0 6px;font-size:10px
+}
+.sb.sb-rail:hover .ni.on::before,.sb.sb-rail:focus-within .ni.on::before{left:-13px;top:9px;bottom:9px}
+.sb.sb-rail:hover .novaCard,.sb.sb-rail:focus-within .novaCard,
+.sb.sb-rail:hover .pro,.sb.sb-rail:focus-within .pro{padding:12px 14px;align-items:stretch}
+.sb.sb-rail:hover .novaTop,.sb.sb-rail:focus-within .novaTop{justify-content:flex-start}
+.sb.sb-rail:hover .proT,.sb.sb-rail:focus-within .proT{
+  max-width:none;overflow:visible;font-size:13.5px;margin:0;justify-content:flex-start
+}
+@media(max-width:1000px){
+  .sb.sb-rail{
+    width:236px;padding:18px 13px 15px;margin-right:0;overflow:visible;box-shadow:none
+  }
+  .sb.sb-rail .brand{justify-content:flex-start;padding:2px 7px 20px;gap:9px}
+  .sb.sb-rail .bn,
+  .sb.sb-rail .novaT,.sb.sb-rail .novaS,.sb.sb-rail .novaX,.sb.sb-rail .novaB,
+  .sb.sb-rail .proS,.sb.sb-rail .proB,
+  .sb.sb-rail .rLvT,.sb.sb-rail .rLvS{display:revert!important}
+  .sb.sb-rail .rLv{justify-content:flex-start;padding:11px;gap:11px}
+  .sb.sb-rail .ni{
+    justify-content:flex-start;padding:9px 11px;gap:11px;font-size:13.5px
+  }
+  .sb.sb-rail .ni svg{margin:0}
+  .sb.sb-rail .ni .nb{
+    position:static;margin-left:auto;min-width:19px;height:19px;padding:0 6px;font-size:10px
+  }
+  .sb.sb-rail .ni.on::before{left:-13px;top:9px;bottom:9px}
+  .sb.sb-rail .novaCard,.sb.sb-rail .pro{padding:12px 14px;align-items:stretch}
+  .sb.sb-rail .novaTop{justify-content:flex-start}
+  .sb.sb-rail .proT{max-width:none;overflow:visible;font-size:13.5px;margin:0;justify-content:flex-start}
+}
+
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sb sb-rail" id="sb">
+    <a class="brand" href="dashboard_v4.html">
+      <div class="bm"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg></div>
+      <span class="bn">lumora</span>
+    </a>
+
+    <nav class="nav">
+      <a class="ni" href="dashboard_v4.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2"/></svg>Dashboard</a>
+      <a class="ni" href="lessons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.4A1.4 1.4 0 015.4 4H10a3 3 0 013 3v13a2.4 2.4 0 00-2.4-2.4H4z"/><path d="M20 5.4A1.4 1.4 0 0018.6 4H14a3 3 0 00-3 3v13a2.4 2.4 0 012.4-2.4H20z"/></svg>Subjects<span class="nb">2</span></a>
+      <a class="ni" href="tests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2.4 2.4L16 8.6"/><rect x="3.6" y="4" width="16.8" height="17" rx="2.4"/><path d="M8.4 2.6v3M15.6 2.6v3"/></svg>Tests</a>
+      <a class="ni" href="analytics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>Analytics</a>
+      <a class="ni" href="grandprix_v2.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.6 4h10.8v6a5.4 5.4 0 11-10.8 0z"/><path d="M17.4 5.4h2.8a2.4 2.4 0 010 4.8h-1.2M6.6 5.4H3.8a2.4 2.4 0 000 4.8H5M9.4 20.4h5.2M12 15.4v5"/></svg>Grand Prix<span class="nb hot">1</span></a>
+      <a class="ni" href="badges.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.4"/><path d="M8.4 13.4L7 21l5-2.6L17 21l-1.4-7.6"/></svg>Badges<span class="nb">3</span></a>
+
+      <div class="nd"></div>
+      <a class="ni on" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.6" r="4.2"/><path d="M4.4 20.4a7.6 7.6 0 0115.2 0"/></svg>Profile</a>
+      <a class="ni" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1v.3a2 2 0 11-4 0v-.2a1.6 1.6 0 00-2.8-1.1l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.6 15a2 2 0 01-1.8-2 2 2 0 012-2 1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0011 4.6a2 2 0 014 0 1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7 2 2 0 010 4z"/></svg>Settings</a>
+    </nav>
+
+    <div class="sbFoot">
+      <div class="novaCard">
+        <div class="novaTop">
+          <svg class="novaMini" viewBox="0 0 200 200">
+            <ellipse cx="100" cy="116" rx="54" ry="58" fill="#6D28F5"/>
+            <ellipse cx="100" cy="128" rx="35" ry="42" fill="#EFEAFD"/>
+            <path d="M64 66c-5-14-2-25-2-25s12 4 19 14z" fill="#5B21E8"/>
+            <path d="M136 66c5-14 2-25 2-25s-12 4-19 14z" fill="#5B21E8"/>
+            <circle cx="82" cy="106" r="17" fill="#fff"/><circle cx="118" cy="106" r="17" fill="#fff"/>
+            <circle cx="84" cy="108" r="8.4" fill="#241660"/><circle cx="120" cy="108" r="8.4" fill="#241660"/>
+            <path d="M100 122l-7 9 7 5 7-5z" fill="#F59E0B"/>
+          </svg>
+          <div><div class="novaT">Nova · Level 12</div><div class="novaS">Your study buddy</div></div>
+        </div>
+        <div class="novaB"><i></i></div>
+        <div class="novaX">3,400 / 5,000 XP</div>
+      </div>
+
+      <div class="pro">
+        <div class="proT">👑 Go Premium</div>
+        <p class="proS">Unlock every board PYQ, AI doubt solving, and your predicted-marks report.</p>
+        <button class="proB">Upgrade Now →</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="body">
+    <header class="top">
+      <button class="menuB" id="menuB" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="srch">
+        <span class="si"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <input type="search" placeholder="Search topics, chapters, subjects…" aria-label="Search" />
+      </div>
+      <div class="tbR">
+        <button class="ib" aria-label="Help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.4"/><path d="M9.4 9.4a2.7 2.7 0 015.2.9c0 1.8-2.6 2.7-2.6 2.7"/><path d="M12 17.2h.01"/></svg></button>
+        <button class="ib" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="d"></span></button>
+        <button class="proChip" id="proBtn">👑 PRO <span>· active</span></button>
+        <button class="avT" id="avT">A</button>
+      </div>
+    </header>
+
+    <div class="page">
+
+      <!-- ══════════════ IDENTITY BANNER ══════════════ -->
+      <section class="hero">
+        <div class="hTop">
+          <div class="avWrap">
+            <div class="avBig">
+              <svg viewBox="0 0 120 120" width="104" height="104" aria-label="Aarav's avatar">
+                <defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1">
+                  <stop stop-color="#C4B5FD"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+                <rect width="120" height="120" fill="url(#ag)"/>
+                <circle cx="60" cy="102" r="34" fill="#5B21E8"/>
+                <path d="M38 104c0-12 10-20 22-20s22 8 22 20z" fill="#4C1D95"/>
+                <circle cx="60" cy="56" r="25" fill="#F5D0A9"/>
+                <path d="M35 52c0-16 11-25 25-25s25 9 25 25c0 0-8-7-25-7s-25 7-25 7z" fill="#2E1065"/>
+                <circle cx="51" cy="56" r="3.4" fill="#2E1065"/><circle cx="69" cy="56" r="3.4" fill="#2E1065"/>
+                <path d="M53 68q7 5 14 0" stroke="#2E1065" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <rect x="52" y="84" width="16" height="12" rx="3" fill="#F5D0A9"/>
+              </svg>
+            </div>
+            <span class="lvPip">LV 12</span>
+            <button class="avEdit" id="avEdit" aria-label="Change photo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button>
+          </div>
+
+          <div class="hWho">
+            <h1 class="hName">Hey, Aarav 👋</h1>
+            <div class="hTags">
+              <span class="tagG">Grade 9 · Science</span>
+              <span class="tagS">CBSE · Delhi Public School</span>
+              <span class="tagLive"><i class="dt"></i> Active</span>
+            </div>
+          </div>
+
+          <div class="hActs">
+            <button class="hBtn pri" id="shareBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 12v7.4a1.6 1.6 0 001.6 1.6h12.8a1.6 1.6 0 001.6-1.6V12M16 6l-4-4-4 4M12 2.6V15"/></svg>
+              Share card
+            </button>
+            <button class="hBtn sec" data-tab="account">Edit profile</button>
+          </div>
+        </div>
+
+        <!-- the five numbers that say how this student is actually doing -->
+        <div class="hStats">
+          <div class="hS"><div class="hSN gold" id="brN">0</div><div class="hSL">Board rating</div></div>
+          <div class="hS"><div class="hSN fire">27<small>days</small></div><div class="hSL">Study streak</div></div>
+          <div class="hS"><div class="hSN">Gold<small>IV</small></div><div class="hSL">League tier</div></div>
+          <div class="hS"><div class="hSN" id="chN">0<small>/183</small></div><div class="hSL">Chapters done</div></div>
+          <div class="hS"><div class="hSN" id="acN">0<small>%</small></div><div class="hSL">Test accuracy</div></div>
+        </div>
+
+        <div class="hPlan">
+          <div class="hChips">
+            <span class="chip">📄 Unlimited tests</span>
+            <span class="chip">🤖 AI tutor</span>
+            <span class="chip">📊 Advanced analytics</span>
+            <span class="chip">🎧 Priority support</span>
+            <span class="chip">🏆 Grand Prix access</span>
+          </div>
+          <div class="hPrice">
+            <span class="hPriceN">₹2,999 <small>/ year · renews 1 Aug</small></span>
+            <button class="hBtn sec" data-tab="account">Manage plan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ TABS ══════════════ -->
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.6" r="4.2"/><path d="M4.4 20.4a7.6 7.6 0 0115.2 0"/></svg>Overview</button>
+        <button class="tab" data-tab="trophies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.6 4h10.8v6a5.4 5.4 0 11-10.8 0z"/><path d="M17.4 5.4h2.8a2.4 2.4 0 010 4.8h-1.2M6.6 5.4H3.8a2.4 2.4 0 000 4.8H5M9.4 20.4h5.2M12 15.4v5"/></svg>Trophies<span class="cnt" id="trCnt">—</span></button>
+        <button class="tab" data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2.4 2.4L16 8.6"/><rect x="3.6" y="4" width="16.8" height="17" rx="2.4"/><path d="M8.4 2.6v3M15.6 2.6v3"/></svg>Test history</button>
+        <button class="tab" data-tab="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1v.3a2 2 0 11-4 0v-.2a1.6 1.6 0 00-2.8-1.1l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.6 15a2 2 0 01-1.8-2 2 2 0 012-2 1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0011 4.6a2 2 0 014 0 1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7 2 2 0 010 4z"/></svg>Account &amp; plan</button>
+        <button class="tab" data-tab="refer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg>Refer &amp; earn</button>
+      </div>
+
+      <!-- ══════════════ OVERVIEW ══════════════ -->
+      <div class="pane on" id="p-overview">
+        <div class="grid2">
+          <div class="col">
+            <!-- trophy case, top billing -->
+            <section class="card">
+              <div class="trTop">
+                <div class="cHI" style="background:var(--goldL)">🏆</div>
+                <div><h2>Trophy case</h2><p class="sub">Rarity is out of every Grade 9 student on Lumora</p></div>
+                <div class="trSeg" id="trSeg">
+                  <button class="on" data-f="all">All</button>
+                  <button data-f="got">Earned</button>
+                  <button data-f="lock">Locked</button>
+                </div>
+              </div>
+              <div class="trG" id="trG"></div>
+              <div class="trSum">
+                <span class="trSumT"><b id="trGot">0</b> of <b id="trAll">0</b> earned</span>
+                <span class="trSumB"><i id="trSumBar"></i></span>
+                <span class="trSumT">Next: <b id="trNext">—</b></span>
+              </div>
+            </section>
+
+            <section class="card">
+              <div class="cH">
+                <div class="cHI" style="background:var(--phyL)">👤</div>
+                <div><h2>About me</h2><p class="sub">Shown to your squad and league</p></div>
+                <button class="cAct" data-tab="account"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button>
+              </div>
+              <div class="cB">
+                <p class="bio">I love exploring new concepts and solving challenging problems. My goal is to crack JEE and build a better future! 🚀</p>
+                <div class="facts">
+                  <div class="fact"><span class="factK">Class</span><span class="factV">Grade 9</span></div>
+                  <div class="fact"><span class="factK">Board</span><span class="factV">CBSE</span></div>
+                  <div class="fact"><span class="factK">School</span><span class="factV">Delhi Public School</span></div>
+                  <div class="fact"><span class="factK">Subjects</span>
+                    <span class="subj">
+                      <span class="sPill" style="background:var(--phyL);color:var(--phy)">⚛️ Physics</span>
+                      <span class="sPill" style="background:var(--cheL);color:var(--che)">🧪 Chemistry</span>
+                      <span class="sPill" style="background:var(--matL);color:var(--mat)">📐 Maths</span>
+                      <span class="sPill" style="background:var(--bioL);color:var(--bio)">🌱 Biology</span>
+                    </span></div>
+                  <div class="fact"><span class="factK">Gender</span><span class="factV mut">Male</span>
+                    <span class="priv">🔒 Only you</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="col">
+            <section class="card">
+              <div class="cH">
+                <div class="cHI" style="background:var(--bioL)">🎯</div>
+                <div><h2>Learning preferences</h2><p class="sub">Changes apply from your next session</p></div>
+              </div>
+              <div class="cB" style="padding-top:6px">
+                <div class="pref">
+                  <div class="prefI" style="background:var(--matL)">🌐</div>
+                  <div><div class="prefN">Language</div><div class="prefS">Lessons and questions</div></div>
+                  <span class="prefV"><select id="pLang"><option>English</option><option>हिन्दी</option><option>English + हिन्दी</option></select></span>
+                </div>
+                <div class="pref">
+                  <div class="prefI" style="background:var(--warnL)">🔔</div>
+                  <div><div class="prefN">Reminder time</div><div class="prefS">Daily nudge from Nova</div></div>
+                  <span class="prefV"><select id="pTime"><option>6:00 AM</option><option selected>7:00 AM</option><option>5:00 PM</option><option>8:00 PM</option></select></span>
+                </div>
+                <div class="pref">
+                  <div class="prefI" style="background:var(--phyL)">⚡</div>
+                  <div><div class="prefN">Difficulty</div><div class="prefS">Question mix in drills</div></div>
+                  <span class="prefV"><select id="pDiff"><option>Easy</option><option>Balanced</option><option selected>Advanced</option></select></span>
+                </div>
+                <div class="pref">
+                  <div class="prefI" style="background:var(--cheL)">🎓</div>
+                  <div><div class="prefN">Target exam</div><div class="prefS">Shapes your practice set</div></div>
+                  <span class="prefV"><select id="pExam"><option>CBSE Class 10 boards</option><option>NTSE</option><option>Science Olympiad</option><option selected>JEE Advanced</option></select></span>
+                </div>
+                <div class="note" id="examNote">
+                  <span class="noteI">💡</span>
+                  <div><div class="noteT">Target set to JEE Advanced</div>
+                    <p class="noteS">You're in Grade 9, so your boards come first — JEE Advanced is four years out. Lumora will keep 80% of your practice on the Grade 9 CBSE syllabus and mix in JEE-style questions on chapters that overlap.</p></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="planC">
+              <div class="planT">👑 Lumora Pro</div>
+              <div class="planP">₹2,999 <small>/ year</small></div>
+              <p class="planR">Renews 1 August 2027 · ₹250 a month equivalent</p>
+              <ul class="planL" style="list-style:none;padding:0;margin:0">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.4l4.6 4.6L19 7"/></svg>Unlimited tests</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.4l4.6 4.6L19 7"/></svg>AI tutor</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.4l4.6 4.6L19 7"/></svg>Advanced analytics</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.4l4.6 4.6L19 7"/></svg>Priority support</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12.4l4.6 4.6L19 7"/></svg>Grand Prix access</li>
+              </ul>
+              <button class="planB" data-tab="account">Manage plan</button>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ TROPHIES ══════════════ -->
+      <div class="pane" id="p-trophies">
+        <section class="card">
+          <div class="trTop">
+            <div class="cHI" style="background:var(--goldL)">🏆</div>
+            <div><h2>Every trophy</h2><p class="sub">Locked ones show exactly how close you are</p></div>
+            <div class="trSeg" id="trSeg2">
+              <button class="on" data-f="all">All</button>
+              <button data-f="got">Earned</button>
+              <button data-f="lock">Locked</button>
+            </div>
+          </div>
+          <div class="trG" id="trG2"></div>
+        </section>
+      </div>
+
+      <!-- ══════════════ TEST HISTORY ══════════════ -->
+      <div class="pane" id="p-history">
+        <section class="card" style="padding-bottom:6px">
+          <div class="cH" style="padding-bottom:14px">
+            <div class="cHI" style="background:var(--matL)">📋</div>
+            <div><h2>Test history</h2><p class="sub">Last 8 tests · tap any row to review your answers</p></div>
+            <span class="cAct" style="cursor:default">Avg <b class="mono" id="avgSc">—</b></span>
+          </div>
+          <div class="thH"><span>Test</span><span>Date</span><span>Time taken</span><span>Score</span><span style="text-align:right">XP</span></div>
+          <div id="thList"></div>
+        </section>
+      </div>
+
+      <!-- ══════════════ ACCOUNT ══════════════ -->
+      <div class="pane" id="p-account">
+        <div class="grid2">
+          <div class="col">
+            <section class="card">
+              <div class="cH">
+                <div class="cHI" style="background:var(--v100)">🔐</div>
+                <div><h2>Your details</h2><p class="sub">None of this is visible to other students</p></div>
+              </div>
+              <div class="cB" style="padding-top:6px">
+                <div class="acc"><div class="accI">✉️</div>
+                  <div><div class="accK">Email</div><div class="accV">aarav.kumar@email.com</div></div>
+                  <button class="accB">Change</button></div>
+                <div class="acc"><div class="accI">📱</div>
+                  <div><div class="accK">Phone</div><div class="accV">+91 98765 43210</div></div>
+                  <button class="accB">Change</button></div>
+                <div class="acc"><div class="accI">📍</div>
+                  <div><div class="accK">Location</div><div class="accV">New Delhi, Delhi</div></div>
+                  <button class="accB">Change</button></div>
+                <div class="acc"><div class="accI">📅</div>
+                  <div><div class="accK">Member since</div><div class="accV">1 August 2025</div></div>
+                  <span class="accB" style="cursor:default">363 days</span></div>
+                <div class="acc"><div class="accI">🏫</div>
+                  <div><div class="accK">School &amp; board</div><div class="accV">Delhi Public School · CBSE</div></div>
+                  <button class="accB">Change</button></div>
+                <div class="note">
+                  <span class="noteI">🔒</span>
+                  <div><div class="noteT">Your contact details stay private</div>
+                    <p class="noteS">Squad-mates and league rivals only ever see your first name, avatar, grade and trophies. Email, phone and location are never shown to another student.</p></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="card">
+              <div class="cH">
+                <div class="cHI" style="background:var(--goldL)">👑</div>
+                <div><h2>Plan &amp; billing</h2><p class="sub">Pro · active</p></div>
+              </div>
+              <div class="cB" style="padding-top:6px">
+                <div class="acc"><div class="accI">💳</div>
+                  <div><div class="accK">Current plan</div><div class="accV">Pro · ₹2,999 a year</div></div></div>
+                <div class="acc"><div class="accI">🔄</div>
+                  <div><div class="accK">Next renewal</div><div class="accV">1 August 2027</div></div>
+                  <button class="accB">Cancel</button></div>
+                <div class="acc"><div class="accI">🧾</div>
+                  <div><div class="accK">Invoices</div><div class="accV">2 available</div></div>
+                  <button class="accB">Download</button></div>
+                <button class="planB" style="background:var(--v600);color:#fff;margin-top:16px" id="planBtn">Change plan</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════ REFER ══════════════ -->
+      <div class="pane" id="p-refer">
+        <div class="grid2">
+          <div class="col">
+            <section class="card">
+              <div class="cH">
+                <div class="cHI" style="background:var(--v100)">🤝</div>
+                <div><h2>Refer &amp; earn</h2><p class="sub">Both of you get a month of Pro, free</p></div>
+              </div>
+              <div class="cB">
+                <div class="facts" style="margin-top:0">
+                  <div class="fact"><span class="factK">Step 1</span><span class="factV mut">Send your code to a friend in Grade 9 or 10</span></div>
+                  <div class="fact"><span class="factK">Step 2</span><span class="factV mut">They sign up and finish their first chapter</span></div>
+                  <div class="fact"><span class="factK">Step 3</span><span class="factV mut">You both get 1 month of Pro, added automatically</span></div>
+                </div>
+              </div>
+            </section>
+          </div>
+          <div class="col">
+            <section class="card refC">
+              <div class="refI">🎁</div>
+              <div class="refT">Your invite code</div>
+              <p class="refS">3 friends joined so far · 3 months of Pro banked</p>
+              <div class="code"><span class="codeV" id="refCode">AARAV-9DPS</span>
+                <button class="codeB" id="copyBtn">Copy</button></div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════ SHARE CARD ══════ -->
+<div class="ov" id="share" role="dialog" aria-modal="true" aria-label="Your profile card">
+  <div class="ovIn">
+    <div class="shIn">
+      <div class="shCard">
+        <div class="shTop">
+          <div class="shAv">
+            <svg viewBox="0 0 120 120" width="54" height="54">
+              <rect width="120" height="120" fill="#7C3AED"/>
+              <circle cx="60" cy="102" r="34" fill="#5B21E8"/>
+              <circle cx="60" cy="56" r="25" fill="#F5D0A9"/>
+              <path d="M35 52c0-16 11-25 25-25s25 9 25 25c0 0-8-7-25-7s-25 7-25 7z" fill="#2E1065"/>
+              <circle cx="51" cy="56" r="3.4" fill="#2E1065"/><circle cx="69" cy="56" r="3.4" fill="#2E1065"/>
+              <path d="M53 68q7 5 14 0" stroke="#2E1065" stroke-width="3" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div><div class="shNm">Aarav Kumar</div><span class="shTier">◆ Gold IV · Grade 9</span></div>
+        </div>
+        <div class="shBig"><span class="shBigN">70</span><span class="shBigL">Board<br>Rating</span></div>
+        <div class="shPods">
+          <div class="shPod"><div class="shPodN">27</div><div class="shPodL">Day streak</div></div>
+          <div class="shPod"><div class="shPodN">4/9</div><div class="shPodL">Trophies</div></div>
+          <div class="shPod"><div class="shPodN">85%</div><div class="shPodL">Accuracy</div></div>
+        </div>
+        <div class="shFoot"><span class="shBrand">✦ lumora</span>
+          <span class="shId">CBSE · GRADE 9<br>DELHI</span></div>
+      </div>
+    </div>
+    <div class="shActs">
+      <button class="shBtn pri" id="shSave">Save image</button>
+      <button class="shBtn sec" id="shClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+<div class="toast" id="toast"><div class="ti" id="toastIco">⭐</div>
+  <div><b id="toastT">Done</b><span id="toastS"></span></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CFT=['#FFB020','#6D28F5','#10B981','#3B82F6','#F43F5E','#FFC53D'];
+const fx=$('#fx');
+
+/* ═══════ TROPHIES ═══════
+   The four from the original, plus five locked ones. The locked half is
+   what makes the earned half mean anything — and two of them are close
+   enough to chase this week. */
+const RAR={
+  Common:   {t:'var(--com)',l:'var(--comL)',g:'rgba(148,163,184,.3)'},
+  Rare:     {t:'var(--rar)',l:'var(--rarL)',g:'rgba(59,130,246,.3)'},
+  Epic:     {t:'var(--epi)',l:'var(--epiL)',g:'rgba(168,85,247,.34)'},
+  Legendary:{t:'var(--leg)',l:'var(--legL)',g:'rgba(255,176,32,.4)'}
+};
+const TROPHIES=[
+  {i:'🔥',n:'Consistency King',d:'Studied 7 days in a row',r:'Rare',      got:1,date:'18 Jul 2026',pct:23},
+  {i:'🎯',n:'High Accuracy',   d:'Hit 85%+ accuracy across a month',r:'Epic',got:1,date:'16 Jul 2026',pct:11},
+  {i:'⚡',n:'Speed Demon',     d:'Finished a full test in under 30 min',r:'Rare',got:1,date:'12 Jul 2026',pct:19},
+  {i:'📚',n:'Chapter Master',  d:'Completed 10 chapters',r:'Common',     got:1,date:'5 Jul 2026', pct:44},
+  {i:'🏅',n:'Marathon',        d:'Keep a 30-day study streak',r:'Legendary',got:0,now:27,goal:30,u:'days',pct:6},
+  {i:'🌟',n:'All-Rounder',     d:'Score 80%+ in all four subjects',r:'Epic',got:0,now:3,goal:4,u:'subjects',pct:12},
+  {i:'🌙',n:'Night Owl',       d:'Study after 10pm ten times',r:'Common',  got:0,now:7,goal:10,u:'nights',pct:38},
+  {i:'💯',n:'Perfect Ten',     d:'Score 100% in ten tests',r:'Epic',       got:0,now:4,goal:10,u:'tests',pct:9},
+  {i:'👑',n:'Century',         d:'Complete 100 chapters',r:'Legendary',    got:0,now:62,goal:100,u:'chapters',pct:3}
+];
+function trCard(t){
+  const R=RAR[t.r];
+  const style=`--tint:${R.t};--tintL:${R.l};--glow:${R.g}`;
+  if(t.got) return `<article class="tr got" style="${style}" data-n="${t.n}">
+    <span class="trR">${t.r}</span>
+    <div class="trIco">${t.i}</div>
+    <div class="trN">${t.n}</div>
+    <p class="trD">${t.d}</p>
+    <div class="trF"><span class="trDate">${t.date}</span>
+      <span class="trPct">◆ ${t.pct}% have this</span></div>
+  </article>`;
+  const p=Math.round(t.now/t.goal*100), near=p>=75;
+  return `<article class="tr locked${near?' trNear':''}" style="${style}" data-n="${t.n}">
+    ${near?'<span class="trNearTag">So close</span>':`<span class="trR">${t.r}</span>`}
+    <div class="trIco">🔒</div>
+    <div class="trN">${t.n}</div>
+    <p class="trD">${t.d}</p>
+    <div class="trBar"><i data-w="${p}%"></i></div>
+    <div class="trProg"><span>${t.now} / ${t.goal} ${t.u}</span><span>${p}%</span></div>
+  </article>`;
+}
+function paintTr(target,filter){
+  const rows=TROPHIES.filter(t=>filter==='all'||(filter==='got'?t.got:!t.got));
+  $(target).innerHTML=rows.map(trCard).join('');
+  requestAnimationFrame(()=>$$(target+' .trBar i').forEach((b,i)=>
+    setTimeout(()=>b.style.width=b.dataset.w,120+i*70)));
+}
+paintTr('#trG','all'); paintTr('#trG2','all');
+[['#trSeg','#trG'],['#trSeg2','#trG2']].forEach(([seg,grid])=>{
+  $(seg).onclick=e=>{const b=e.target.closest('button'); if(!b) return;
+    $$(seg+' button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    paintTr(grid,b.dataset.f)};
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.tr'); if(!c) return;
+  const t=TROPHIES.find(x=>x.n===c.dataset.n); if(!t) return;
+  if(t.got){ burst(...centre(c),20);
+    toast(t.i,t.n,`${t.r} · earned ${t.date} · only ${t.pct}% of Grade 9 have it`); }
+  else toast('🔒',t.n,`${t.goal-t.now} more ${t.u} to go · ${t.r}, ${t.pct}% have it`);
+});
+const got=TROPHIES.filter(t=>t.got).length;
+$('#trGot').textContent=got; $('#trAll').textContent=TROPHIES.length;
+$('#trCnt').textContent=`${got}/${TROPHIES.length}`;
+setTimeout(()=>$('#trSumBar').style.width=(got/TROPHIES.length*100)+'%',300);
+/* "next" = the locked one you are closest to finishing */
+const nearest=TROPHIES.filter(t=>!t.got).sort((a,b)=>(b.now/b.goal)-(a.now/a.goal))[0];
+$('#trNext').textContent=`${nearest.n} · ${nearest.goal-nearest.now} ${nearest.u} to go`;
+
+/* ═══════ TEST HISTORY ═══════ */
+const TESTS=[
+  {n:'Motion — Chapter test',    s:'Physics',  c:'#7C3AED',d:'27 Jul 2026',t:'24 min',sc:92,xp:40},
+  {n:'Atoms and Molecules',      s:'Chemistry',c:'#F43F5E',d:'25 Jul 2026',t:'31 min',sc:78,xp:25},
+  {n:'Linear Equations',         s:'Maths',    c:'#3B82F6',d:'22 Jul 2026',t:'28 min',sc:88,xp:35},
+  {n:'The Fundamental Unit of Life',s:'Biology',c:'#10B981',d:'20 Jul 2026',t:'26 min',sc:71,xp:20},
+  {n:'Force and Laws of Motion', s:'Physics',  c:'#7C3AED',d:'18 Jul 2026',t:'29 min',sc:95,xp:45},
+  {n:'Polynomials',              s:'Maths',    c:'#3B82F6',d:'15 Jul 2026',t:'33 min',sc:84,xp:30},
+  {n:'Matter in Our Surroundings',s:'Chemistry',c:'#F43F5E',d:'12 Jul 2026',t:'22 min',sc:90,xp:40},
+  {n:'Tissues',                  s:'Biology',  c:'#10B981',d:'9 Jul 2026', t:'27 min',sc:66,xp:20}
+];
+$('#thList').innerHTML=TESTS.map(t=>{
+  const col=t.sc>=85?'var(--ok)':t.sc>=70?'var(--warn)':'var(--bad)';
+  return `<button class="thR" data-n="${t.n}">
+    <span><span class="thN">${t.n}</span>
+      <span class="thS"><i class="thDot" style="background:${t.c}"></i>${t.s}</span></span>
+    <span class="thM">${t.d}</span>
+    <span class="thM">${t.t}</span>
+    <span class="thSc" style="color:${col}">${t.sc}%</span>
+    <span class="thX">+${t.xp} XP</span></button>`}).join('');
+$('#avgSc').textContent=Math.round(TESTS.reduce((a,t)=>a+t.sc,0)/TESTS.length)+'%';
+$('#thList').addEventListener('click',e=>{
+  const r=e.target.closest('.thR'); if(!r) return;
+  toast('📋',r.dataset.n,'Opening your answer sheet with worked solutions');
+});
+
+/* ═══════ TABS ═══════ */
+const TAB_IDS=['overview','trophies','history','account','refer'];
+function syncNav(){
+  $$('.nav a.ni').forEach(a=>{
+    const t=a.textContent.trim();
+    if(t.startsWith('Badges')||t.startsWith('Profile')||t.startsWith('Settings')) a.classList.remove('on');
+  });
+  const p=$$('.nav a.ni').find(a=>a.textContent.trim().startsWith('Profile'));
+  if(p) p.classList.add('on');
+}
+function goTab(name, push=true){
+  if(!TAB_IDS.includes(name)) name='overview';
+  $$('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab===name));
+  $$('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+name));
+  if(push) history.replaceState(null,'', name==='overview' ? (location.pathname.split('/').pop()||'profile.html') : '#'+name);
+  syncNav();
+  window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('.tab'); if(b) goTab(b.dataset.tab)};
+$$('[data-tab]').forEach(el=>{
+  if(el.classList.contains('tab')) return;
+  el.addEventListener('click',()=>goTab(el.dataset.tab));
+});
+(function bootTab(){
+  const h=(location.hash||'').replace(/^#/,'').toLowerCase();
+  goTab(TAB_IDS.includes(h)?h:'overview', false);
+})();
+window.addEventListener('hashchange',()=>{
+  const h=(location.hash||'').replace(/^#/,'').toLowerCase();
+  goTab(TAB_IDS.includes(h)?h:'overview', false);
+});
+
+/* ═══════ COUNTERS ═══════ */
+function countTo(el,to,dur=1300,suffix=''){
+  if(RM){el.firstChild.textContent=to;return}
+  const t0=performance.now();
+  const tick=t=>{const p=Math.min(1,(t-t0)/dur);
+    el.childNodes[0].textContent=Math.round(to*(1-Math.pow(1-p,3)));
+    if(p<1) requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+countTo($('#brN'),70,1500); countTo($('#chN'),62); countTo($('#acN'),85);
+
+$('#menuB').onclick=()=>$('#sb').classList.toggle('open');
+
+/* ═══════ SHARE ═══════ */
+function openShare(){ $('#share').classList.add('on'); document.body.style.overflow='hidden' }
+function closeShare(){ $('#share').classList.remove('on'); document.body.style.overflow='' }
+$('#shareBtn').onclick=openShare;
+$('#avT').onclick=openShare;
+$('#shClose').onclick=closeShare;
+$('#share').addEventListener('click',e=>{ if(e.target.id==='share') closeShare() });
+$('#shSave').onclick=()=>{ closeShare(); burst(innerWidth/2,innerHeight/3,32);
+  toast('📤','Card saved','Send it to your squad — image is in your downloads') };
+
+/* ═══════ SMALL ACTIONS ═══════ */
+$('#avEdit').onclick=()=>toast('🖼️','Change your look','12 avatars unlocked · 4 more from trophies');
+$('#proBtn').onclick=()=>goTab('account');
+$('#planBtn').onclick=()=>toast('👑','Plans','Free · Plus · Pro — you are on Pro');
+$('#copyBtn').onclick=e=>{
+  const code=$('#refCode').textContent;
+  navigator.clipboard?.writeText(code).catch(()=>{});
+  e.currentTarget.textContent='Copied';
+  setTimeout(()=>e.currentTarget.textContent='Copy',1800);
+  toast('🎁','Code copied',code+' · both of you get a free month');
+};
+/* preferences save on change, no submit button — nothing here needs one */
+$$('.prefV select').forEach(s=>s.addEventListener('change',e=>{
+  const label=e.target.closest('.pref').querySelector('.prefN').textContent;
+  toast('✅',label+' updated','Applies from your next session');
+  if(e.target.id==='pExam'){
+    const jee=e.target.value.includes('JEE');
+    $('#examNote').style.display=jee?'flex':'none';
+  }
+}));
+
+/* ═══════ FEEDBACK ═══════ */
+function centre(el){const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+function burst(x,y,n=18){
+  if(RM) return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i'); p.className='cft';
+    const ang=Math.random()*Math.PI*2, dist=40+Math.random()*110;
+    p.style.cssText=`left:${x}px;top:${y}px;background:${CFT[i%CFT.length]};
+      --dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist+55}px;--rot:${Math.random()*720-360}deg;
+      animation:cfall ${700+Math.random()*420}ms cubic-bezier(.2,.7,.3,1) forwards`;
+    fx.appendChild(p); setTimeout(()=>p.remove(),1200);
+  }
+}
+let tT;
+function toast(ico,title,sub){
+  const t=$('#toast');
+  $('#toastIco').textContent=ico; $('#toastT').textContent=title; $('#toastS').textContent=sub;
+  t.classList.add('show'); clearTimeout(tT);
+  tT=setTimeout(()=>t.classList.remove('show'),2900);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeShare() });
+</script>
+</body>
+</html>

@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard · Lumora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Chivo+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ══════════════════════════════════════════════════════════════════════
+   LUMORA v4 — "NOVA"
+   Built in Lumora's own light/violet language (per the reference shots),
+   but with a gamification system that actually connects:
+
+     Nova (the owl) has a mood → driven by streak + today's progress
+     Mission  → the one thing to do now
+     Quests   → today's three
+     Season   → what all of it feeds into
+
+   Subject colours are lifted straight from the reference:
+   Physics violet · Maths blue · Chemistry rose · Biology green.
+   ══════════════════════════════════════════════════════════════════════ */
+:root{
+  --v800:#2E1065; --v700:#4C1D95; --v600:#5B21E8; --v500:#6D28F5;
+  --v400:#8B5CF8; --v300:#B49BFB; --v200:#DDD2FE; --v100:#EDE6FE; --v50:#F7F4FF;
+  --bg:#F6F4FD; --card:#FFFFFF;
+  --ink:#1A1235; --ink2:#4A4468; --ink3:#8B85A3; --ink4:#B7B2C7;
+  --line:#EDEAF7; --line2:#F5F3FB; --track:#EBE7F7;
+  --gold:#FFB020; --goldL:#FFF3DA; --goldD:#B87700;
+  --ok:#10B981; --okL:#E4FAF1; --bad:#F43F5E; --badL:#FFEDF0;
+  --warn:#F59E0B; --warnL:#FEF5E4;
+  /* subjects — matched to the reference shots */
+  --phy:#7C3AED; --phyL:#F1EAFE;
+  --mat:#3B82F6; --matL:#E8F1FE;
+  --che:#F43F5E; --cheL:#FFEDF0;
+  --bio:#10B981; --bioL:#E4FAF1;
+  --ez:cubic-bezier(.22,.68,.25,1);
+  --spring:cubic-bezier(.34,1.56,.5,1);
+  --sh1:0 1px 2px rgba(26,18,53,.04);
+  --sh2:0 2px 8px rgba(26,18,53,.045), 0 14px 30px -18px rgba(26,18,53,.2);
+  --sh3:0 12px 26px -8px rgba(26,18,53,.14), 0 32px 60px -30px rgba(46,16,101,.42);
+  --shV:0 14px 34px -10px rgba(109,40,245,.5);
+  --sbW:236px; --rcW:306px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,h4{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.028em}
+p{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+a{text-decoration:none;color:inherit}
+svg{display:block}
+::selection{background:var(--v200)}
+:focus{outline:none}
+:focus-visible{outline:2.5px solid var(--v500);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* every number in the product uses this face — machined digits read as "system", not "spreadsheet" */
+.hud{font-family:'Chivo Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+
+/* ══════ TICKER — kept from the reference, it creates real urgency ══════ */
+.tick{height:40px;display:flex;align-items:center;gap:8px;padding:0 44px 0 16px;
+  background:linear-gradient(96deg,var(--v700),var(--v600) 55%,#7E22CE);color:#E9E2FE;
+  font-size:12.5px;position:relative;z-index:50;overflow:hidden;flex-shrink:0}
+.tickIn{display:flex;gap:34px;white-space:nowrap;animation:slide 34s linear infinite}
+@keyframes slide{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.tick:hover .tickIn{animation-play-state:paused}
+.tickIn b{color:#fff;font-weight:700}
+.tickX{position:absolute;right:12px;width:24px;height:24px;border-radius:7px;display:grid;
+  place-items:center;color:#C9BCF7;transition:.2s var(--ez)}
+.tickX:hover{background:rgba(255,255,255,.16);color:#fff}
+.tick.off{display:none}
+
+.app{display:flex;min-height:100vh}
+
+/* ══════ SIDEBAR ══════ */
+.sb{width:var(--sbW);flex-shrink:0;background:#fff;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 13px 15px;position:sticky;top:0;height:100vh;z-index:40}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 7px 20px;text-decoration:none;color:inherit}
+.bm{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--v400),var(--v600));box-shadow:var(--shV);
+  transition:transform .45s var(--spring)}
+.bm:hover{transform:rotate(-12deg) scale(1.08)}
+.bn{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.045em}
+
+.nav{display:flex;flex-direction:column;gap:1px}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:var(--ink2);
+  font-weight:500;font-size:13.5px;position:relative;transition:.2s var(--ez)}
+.ni svg{width:18px;height:18px;flex-shrink:0;color:var(--ink3);transition:.2s var(--ez)}
+.ni:hover{background:var(--v50);color:var(--v600)}
+.ni:hover svg{color:var(--v500)}
+.ni.on{background:var(--v100);color:var(--v700);font-weight:700}
+.ni.on svg{color:var(--v600)}
+.ni.on::before{content:'';position:absolute;left:-13px;top:9px;bottom:9px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--v600)}
+.nb{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:var(--bad);
+  color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.nb.hot{background:var(--gold);color:#3A2400}
+.nd{height:1px;background:var(--line);margin:10px 6px}
+.nsec{font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink4);padding:13px 11px 5px}
+
+/* Nova level card — the companion's own progress, mirrored in the rail */
+.sbFoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.novaCard{border:1px solid var(--line);border-radius:15px;padding:12px;
+  background:linear-gradient(155deg,#fff,var(--v50));display:flex;flex-direction:column;gap:9px}
+.novaTop{display:flex;align-items:center;gap:9px}
+.novaMini{width:34px;height:34px;flex-shrink:0}
+.novaT{font-size:12.5px;font-weight:700;line-height:1.2}
+.novaS{font-size:10.5px;color:var(--ink3)}
+.novaB{height:5px;background:var(--track);border-radius:999px;overflow:hidden}
+.novaB i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--v400),var(--gold));transition:width 1.4s var(--ez)}
+.novaX{font-size:10px;color:var(--ink3);font-family:'Chivo Mono',monospace;text-align:right}
+
+.pro{border-radius:16px;padding:14px;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,var(--v600),var(--v800))}
+.pro::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(110px 70px at 86% -8%,rgba(255,176,32,.42),transparent 70%)}
+.proT{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;
+  font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.proS{position:relative;font-size:10.5px;color:#CBBEFB;line-height:1.45;margin:5px 0 11px}
+.proB{position:relative;width:100%;padding:9px;border-radius:10px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,#FFC53D,var(--gold));color:#3A2400;transition:.2s var(--spring)}
+.proB:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,176,32,.5)}
+
+/* ══════ BODY / TOPBAR ══════ */
+.body{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:64px;flex-shrink:0;background:rgba(255,255,255,.86);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 20px;
+  position:sticky;top:0;z-index:38}
+.qBtn{flex:1;max-width:360px;display:flex;align-items:center;gap:9px;padding:10px 13px;
+  border-radius:11px;background:var(--v50);border:1.5px solid transparent;color:var(--ink3);
+  font-size:13px;transition:.2s var(--ez)}
+.qBtn:hover{border-color:var(--v200);background:#fff}
+.kbd{margin-left:auto;font-size:10px;font-weight:700;color:var(--ink4);
+  border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 5px}
+
+.tbR{display:flex;align-items:center;gap:8px;margin-left:auto}
+/* the wallet — streak, XP, coins never leave the screen */
+.wal{display:flex;align-items:center;gap:2px;background:var(--v50);border:1px solid var(--line);
+  border-radius:11px;padding:4px}
+.wI{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:13px;
+  font-weight:800;transition:.2s var(--ez)}
+.wI:hover{background:#fff;box-shadow:var(--sh1)}
+.wI b{font-family:'Chivo Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.wSep{width:1px;height:16px;background:var(--line)}
+.ib{width:36px;height:36px;border-radius:10px;background:var(--v50);display:grid;place-items:center;
+  color:var(--ink2);position:relative;transition:.2s var(--ez)}
+.ib:hover{background:var(--v100);color:var(--v600)}
+.ib .d{position:absolute;top:-4px;right:-4px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;
+  background:var(--bad);color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;
+  border:2px solid #fff}
+.who{display:flex;align-items:center;gap:9px;padding-left:11px;margin-left:2px;text-decoration:none;color:inherit;cursor:pointer;
+  border-left:1px solid var(--line);cursor:pointer}
+.av{position:relative;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:15px;font-family:'Bricolage Grotesque',sans-serif;
+  background:linear-gradient(140deg,var(--v400),var(--v600))}
+/* tier ring on the avatar — status is visible even in the chrome */
+.av::after{content:'';position:absolute;inset:-3px;border-radius:15px;border:2px solid var(--gold)}
+.wn{font-size:13px;font-weight:700;line-height:1.25}
+.wm{font-size:11px;color:var(--ink3)}
+@media(max-width:900px){.who>div:not(.av){display:none}}
+
+.page{padding:22px;display:flex;flex-direction:column;gap:22px}
+@media(max-width:1000px){.page{padding:16px}}
+
+/* ══════════════════════════════════════════════════════════════════════
+   ★ SIGNATURE — THE COMMAND DECK
+   One rich band. Nova on the left (a companion with a mood), the single
+   next action in the middle, the board countdown on the right.
+   Everything below this band is quiet by comparison. That's the hierarchy.
+   ══════════════════════════════════════════════════════════════════════ */
+.deck{position:relative;border-radius:24px;overflow:hidden;padding:24px;
+  background:linear-gradient(115deg,var(--v800) 0%,var(--v700) 38%,#6D28F5 78%,#7E22CE 100%);
+  box-shadow:0 20px 46px -18px rgba(46,16,101,.6)}
+.deck::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(620px 300px at 8% 120%,rgba(255,176,32,.22),transparent 62%),
+             radial-gradient(520px 280px at 96% -20%,rgba(139,92,248,.5),transparent 60%)}
+/* soft star field — the "keep leveling up" energy from the reference, done quietly */
+.deck::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(1.6px 1.6px at 18% 26%,#fff,transparent),
+    radial-gradient(1.4px 1.4px at 62% 14%,#fff,transparent),
+    radial-gradient(1.8px 1.8px at 84% 62%,#fff,transparent),
+    radial-gradient(1.2px 1.2px at 34% 78%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 71% 88%,#fff,transparent)}
+.dIn{position:relative;z-index:2;display:grid;grid-template-columns:226px 1fr 232px;gap:24px;
+  align-items:center}
+@media(max-width:1180px){.dIn{grid-template-columns:190px 1fr;gap:20px}
+  .dRight{grid-column:1/-1;display:grid!important;grid-template-columns:1fr 1fr;gap:12px}}
+@media(max-width:720px){.dIn{grid-template-columns:1fr;text-align:center}
+  .dRight{grid-template-columns:1fr}.novaWrap{justify-self:center}.bubble{margin:0 auto}}
+
+/* ── NOVA — the owl companion ── */
+.novaWrap{position:relative}
+.nova{width:100%;max-width:200px;margin:0 auto;cursor:pointer;
+  filter:drop-shadow(0 18px 28px rgba(20,6,50,.55));transition:transform .3s var(--spring)}
+.nova:hover{transform:scale(1.045)}
+.nova.pop{animation:pop .55s var(--spring)}
+@keyframes pop{0%,100%{transform:scale(1)}40%{transform:scale(1.1) rotate(-4deg)}}
+.flt{animation:flt 5s ease-in-out infinite}
+@keyframes flt{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.blink{animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+.tass{transform-origin:112px 40px;animation:tass 3.4s ease-in-out infinite}
+@keyframes tass{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+/* speech bubble — Nova says one specific, useful thing */
+.bubble{position:relative;max-width:210px;margin-top:12px;padding:10px 13px;border-radius:14px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(8px);font-size:12px;color:#EFEAFE;line-height:1.45}
+.bubble::before{content:'';position:absolute;top:-6px;left:26px;width:12px;height:12px;
+  background:rgba(255,255,255,.16);border-left:1px solid rgba(255,255,255,.22);
+  border-top:1px solid rgba(255,255,255,.22);transform:rotate(45deg)}
+.bubble b{color:#FFD98A;font-weight:700}
+.moodTag{display:inline-flex;align-items:center;gap:5px;margin-bottom:7px;padding:2px 8px;
+  border-radius:999px;background:rgba(255,176,32,.2);border:1px solid rgba(255,176,32,.42);
+  font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#FFD98A}
+
+/* ── MISSION — the middle ── */
+.dEye{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;
+  letter-spacing:.13em;text-transform:uppercase;color:#C9BCF7}
+.dt{width:6px;height:6px;border-radius:50%;background:#4ADE80;
+  box-shadow:0 0 0 0 rgba(74,222,128,.7);animation:pl 2.2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.dMid h1{font-size:29px;color:#fff;margin-top:11px;letter-spacing:-.04em;line-height:1.16;max-width:20ch}
+.dMid h1 em{font-style:normal;color:#FFD98A}
+.dP{font-size:13px;color:#C9BCF7;margin-top:10px;max-width:46ch;line-height:1.55}
+.dP b{color:#fff;font-weight:700}
+.dRow{display:flex;align-items:center;gap:11px;margin-top:18px;flex-wrap:wrap}
+@media(max-width:720px){.dRow{justify-content:center}.dMid h1{margin-inline:auto}.dP{margin-inline:auto}}
+.go{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:9px;
+  padding:14px 24px;border-radius:13px;background:#fff;color:var(--v700);
+  font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:800;
+  box-shadow:0 12px 28px -8px rgba(0,0,0,.45);transition:.24s var(--spring)}
+.go:hover{transform:translateY(-3px);box-shadow:0 20px 38px -10px rgba(0,0,0,.5)}
+.go::after{content:'';position:absolute;top:0;left:-60%;width:32%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(109,40,245,.16),transparent);
+  animation:shn 3.8s var(--ez) infinite}
+@keyframes shn{0%{left:-60%}55%,100%{left:130%}}
+.alt{padding:13px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.26);
+  color:#DCD3FC;font-size:12.5px;font-weight:600;transition:.2s var(--ez)}
+.alt:hover{background:rgba(255,255,255,.14);color:#fff}
+.rw{display:flex;align-items:center;gap:7px;font-size:12px;color:#C9BCF7}
+.rw b{font-family:'Chivo Mono',monospace;color:#FFD98A;font-weight:700}
+
+/* ── RIGHT: board countdown + rating ── */
+.dRight{display:flex;flex-direction:column;gap:12px}
+.cd{border-radius:16px;padding:14px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.cdE{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#C9BCF7}
+.cdN{font-family:'Chivo Mono',monospace;font-size:36px;font-weight:700;color:#fff;
+  letter-spacing:-.05em;line-height:1;margin-top:7px;display:flex;align-items:baseline;gap:6px}
+.cdN small{font-size:12px;color:#C9BCF7;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600}
+.cdB{height:5px;border-radius:999px;background:rgba(255,255,255,.16);margin-top:11px;overflow:hidden}
+.cdB i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#FFC53D,var(--gold));transition:width 1.4s var(--ez)}
+.cdF{font-size:10.5px;color:#C9BCF7;margin-top:7px}
+/* rating ring — predicted board marks, the number that actually matters */
+.ratC{border-radius:16px;padding:14px;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px);
+  display:flex;align-items:center;gap:13px}
+.ratR{position:relative;width:70px;height:70px;flex-shrink:0}
+.ratR svg{transform:rotate(-90deg)}
+.ratV{position:absolute;inset:0;display:grid;place-items:center;font-family:'Chivo Mono',monospace;
+  font-size:20px;font-weight:700;color:#fff;letter-spacing:-.05em}
+.ratT{font-size:12px;font-weight:700;color:#fff;line-height:1.25}
+.ratS{font-size:10.5px;color:#C9BCF7;margin-top:4px;line-height:1.4}
+.ratD{display:inline-flex;align-items:center;gap:3px;margin-top:6px;padding:2px 7px;border-radius:6px;
+  background:rgba(74,222,128,.18);color:#86EFAC;font-size:10px;font-weight:800}
+
+/* ══════ QUESTS ══════ */
+.qHead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.qHead h2{font-size:17px}
+.sub{font-size:12px;color:var(--ink3);margin-top:2px;font-weight:400}
+.lnk{font-size:12px;font-weight:700;color:var(--v600);white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.qs{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+@media(max-width:900px){.qs{grid-template-columns:1fr}}
+.q{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;
+  box-shadow:var(--sh2);transition:.24s var(--ez);overflow:hidden}
+.q:hover{transform:translateY(-4px);box-shadow:var(--sh3);border-color:var(--v200)}
+.qT{display:flex;align-items:center;gap:10px}
+.qI{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex-shrink:0}
+.qN{font-size:13px;font-weight:700;line-height:1.25;letter-spacing:-.015em}
+.qS{font-size:11px;color:var(--ink3);margin-top:2px}
+.qX{margin-left:auto;font-family:'Chivo Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--goldD);background:var(--goldL);padding:4px 8px;border-radius:7px;white-space:nowrap}
+.bar{height:6px;background:var(--track);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;transition:width 1s var(--ez)}
+.qF{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;color:var(--ink3);
+  font-family:'Chivo Mono',monospace}
+.qB{width:100%;margin-top:12px;padding:9px;border-radius:10px;font-size:12px;font-weight:700;
+  background:var(--v50);color:var(--v700);transition:.2s var(--ez)}
+.qB:hover{background:var(--v600);color:#fff}
+.q.done{border-color:#BBF7D0;background:linear-gradient(160deg,#F3FDF8,#fff)}
+.qD{margin-top:12px;padding:9px;border-radius:10px;text-align:center;font-size:12px;font-weight:700;
+  color:var(--ok);background:var(--okL)}
+
+/* ══════ COLUMNS ══════ */
+.cols{display:grid;grid-template-columns:1fr var(--rcW);gap:20px;align-items:start}
+@media(max-width:1250px){.cols{grid-template-columns:1fr}}
+.main{display:flex;flex-direction:column;gap:22px;min-width:0}
+.rc{display:flex;flex-direction:column;gap:18px;position:sticky;top:80px}
+@media(max-width:1250px){.rc{position:static}}
+.card{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--sh2)}
+.secH{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.secH h2{font-size:17px}
+.segs{display:flex;gap:2px;background:var(--v50);border:1px solid var(--line);border-radius:10px;padding:3px}
+.segs button{padding:5px 12px;border-radius:7px;font-size:11.5px;font-weight:700;color:var(--ink3);
+  transition:.18s var(--ez)}
+.segs button:hover{color:var(--v600)}
+.segs button.on{background:#fff;color:var(--v700);box-shadow:var(--sh1)}
+
+/* ── MARKS AT RISK ── */
+.risk{padding:18px 19px 15px}
+.riskH{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.riskT{display:flex;gap:11px}
+.riskI{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;
+  background:var(--badL);flex-shrink:0}
+.rHdr{display:grid;grid-template-columns:1fr 82px 148px 60px 20px;gap:10px;padding:0 9px 8px;
+  font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink4);
+  border-bottom:1px solid var(--line2)}
+.rRow+.rRow{border-top:1px solid var(--line2)}
+.rMain{width:100%;display:grid;grid-template-columns:1fr 82px 148px 60px 20px;gap:10px;
+  align-items:center;padding:11px 9px;border-radius:11px;text-align:left;transition:.18s var(--ez)}
+.rMain:hover{background:var(--v50)}
+.rNm{display:block;font-size:13px;font-weight:700;letter-spacing:-.012em}
+.rSub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ink3)}
+.rDot{width:7px;height:7px;border-radius:2.5px}
+.rW{font-family:'Chivo Mono',monospace;font-size:13px;font-weight:700;color:var(--ink2)}
+.rW small{font-size:10.5px;color:var(--ink4)}
+.bullet{height:22px;display:flex;align-items:center;gap:9px}
+.bWrap{position:relative;flex:1;height:7px;border-radius:999px;background:var(--track)}
+.bFill{position:absolute;left:0;top:0;height:7px;width:0;border-radius:999px;transition:width .9s var(--ez)}
+/* 85% is the "safe before boards" line — the bar is read against it, not alone */
+.bTarget{position:absolute;top:-4px;left:85%;width:2px;height:15px;border-radius:2px;background:var(--ink4)}
+.bPct{width:34px;flex-shrink:0;text-align:right;font-family:'Chivo Mono',monospace;
+  font-size:11.5px;font-weight:700;color:var(--ink2)}
+.rLoss{font-family:'Chivo Mono',monospace;font-size:14px;font-weight:700;text-align:right}
+.rGo{color:var(--ink4);display:grid;place-items:center}
+.rMain:hover .rGo{color:var(--v600)}
+.riskF{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:13px;padding-top:13px;border-top:1px solid var(--line2);font-size:12.5px;color:var(--ink2)}
+.riskF b{color:var(--ink);font-weight:800}
+.riskB{padding:10px 17px;border-radius:11px;background:var(--v600);color:#fff;font-size:12.5px;
+  font-weight:800;transition:.2s var(--spring)}
+.riskB:hover{transform:translateY(-2px);box-shadow:var(--shV)}
+@media(max-width:760px){
+  .rHdr{display:none}
+  .rMain{grid-template-columns:1fr 66px;grid-template-areas:'nm loss' 'bul bul';row-gap:8px}
+  .rMain>span:nth-child(1){grid-area:nm}.rMain>.rW{display:none}
+  .bullet{grid-area:bul}.rLoss{grid-area:loss}.rGo{display:none}
+}
+
+/* ── SUBJECTS — colour-blocked like the reference, but the ring now means
+      mastery and the bar means coverage. Two different truths, two shapes. ── */
+.sG{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:13px}
+.sC{position:relative;border-radius:18px;padding:16px;overflow:hidden;color:#fff;
+  box-shadow:var(--sh3);transition:.26s var(--ez)}
+.sC:hover{transform:translateY(-5px)}
+.sC::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(200px 120px at 92% -12%,rgba(255,255,255,.3),transparent 68%)}
+.sT{position:relative;display:flex;align-items:center;gap:10px}
+.sI{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.3);flex-shrink:0}
+.sN{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:15px;font-weight:800;
+  letter-spacing:-.025em}
+.sM{font-size:11px;opacity:.85}
+.sR{margin-left:auto;position:relative;width:48px;height:48px;display:grid;place-items:center;flex-shrink:0}
+.sR svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.sR span{font-family:'Chivo Mono',monospace;font-size:11.5px;font-weight:700}
+.sBar{position:relative;height:6px;border-radius:999px;background:rgba(0,0,0,.24);
+  overflow:hidden;margin-top:15px}
+.sBar i{display:block;height:100%;width:0;border-radius:999px;background:#fff;transition:width 1.1s var(--ez)}
+.sF{position:relative;display:flex;justify-content:space-between;margin-top:8px;font-size:11px;
+  opacity:.9;font-weight:600}
+.sGo{position:relative;width:100%;margin-top:13px;padding:9px;border-radius:11px;font-size:12px;
+  font-weight:800;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:.2s var(--spring)}
+.sGo:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.26)}
+
+/* ── ANALYTICS ── */
+.ana{padding:18px 19px 15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:16px}
+@media(max-width:820px){.duo{grid-template-columns:1fr;gap:22px}}
+.chT{font-size:11.5px;font-weight:700;color:var(--ink3);margin-bottom:11px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:146px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.bv{font-family:'Chivo Mono',monospace;font-size:10px;color:var(--ink3);font-weight:700}
+.bt{flex:1;width:100%;display:flex;align-items:flex-end;background:var(--line2);border-radius:7px;
+  overflow:hidden;min-height:0}
+.bf{width:100%;height:0;border-radius:7px;background:linear-gradient(180deg,var(--v400),var(--v600));
+  transition:height 1s var(--ez)}
+.bc.now .bf{background:linear-gradient(180deg,#FFC53D,var(--gold))}
+.bd{font-size:10px;color:var(--ink3);font-weight:700}
+.xpc{position:relative;height:146px;opacity:0;transition:opacity .5s var(--ez)}
+.xpc.in{opacity:1}
+.xpc svg{width:100%;height:100%;overflow:visible}
+.xgr{stroke:var(--line2);stroke-width:1}
+.xl{fill:none;stroke:var(--v500);stroke-width:2.6;stroke-linecap:round;
+  transition:stroke-dashoffset 1.5s var(--ez)}
+.xa{fill:url(#xg)}
+.xd{fill:#fff;stroke:var(--v500);stroke-width:2.4}
+.xt{font-size:9.5px;fill:var(--ink3);font-family:'Plus Jakarta Sans',sans-serif;font-weight:700}
+.xtip{position:absolute;transform:translate(-50%,-160%);background:var(--ink);color:#fff;
+  font-family:'Chivo Mono',monospace;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;
+  opacity:0;pointer-events:none;transition:opacity .16s;white-space:nowrap}
+.xtip.on{opacity:1}
+.anaF{display:flex;gap:22px;margin-top:15px;padding-top:13px;border-top:1px solid var(--line2);
+  font-size:12px;color:var(--ink3);flex-wrap:wrap}
+.anaF b{font-family:'Chivo Mono',monospace;color:var(--ink);font-weight:700;margin-left:5px}
+
+/* ══════ RIGHT RAIL ══════ */
+.rcB{padding:14px}
+/* chest — the variable-reward beat of the day */
+.chest{position:relative;border-radius:18px;padding:18px 16px 16px;text-align:center;overflow:hidden;
+  background:linear-gradient(160deg,var(--v600),var(--v800));border:1px solid rgba(255,176,32,.36)}
+.chest::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(160px 90px at 50% 6%,rgba(255,176,32,.34),transparent 70%)}
+.chE{position:relative;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:#FFD98A}
+.chBox{position:relative;font-size:50px;margin:9px 0 3px;cursor:pointer;display:inline-block;
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.42));transition:transform .3s var(--spring)}
+.chBox:hover{transform:scale(1.12) rotate(-6deg)}
+.chBox.shake{animation:shk .5s ease-in-out}
+@keyframes shk{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}
+  60%{transform:rotate(-7deg)}80%{transform:rotate(5deg)}}
+.chT{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:14.5px;font-weight:800;color:#fff}
+.chS{position:relative;font-size:11px;color:#C9BCF7;margin-top:4px;line-height:1.45}
+.chB{position:relative;width:100%;margin-top:12px;padding:10px;border-radius:11px;font-size:12.5px;
+  font-weight:800;background:linear-gradient(135deg,#FFC53D,var(--gold));color:#3A2400;
+  transition:.2s var(--spring)}
+.chB:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(255,176,32,.5)}
+.chB:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* league — a cohort of 10, not the whole school */
+.zone{font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  padding:5px 9px;border-radius:8px;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.zUp{background:var(--okL);color:var(--ok)}
+.zDn{background:var(--badL);color:var(--bad);margin:7px 0 0}
+.lgR{display:grid;grid-template-columns:20px 27px 1fr auto;gap:9px;align-items:center;
+  padding:7px 6px;border-radius:10px;transition:.18s var(--ez)}
+.lgR:hover{background:var(--v50)}
+.lgR.me{background:linear-gradient(90deg,var(--v100),var(--v50));
+  outline:1.5px solid var(--v300);outline-offset:-1.5px}
+.lgP{font-family:'Chivo Mono',monospace;font-size:12px;font-weight:700;color:var(--ink3);text-align:center}
+.lgR.me .lgP{color:var(--v700)}
+.lgA{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;color:#fff;
+  font-size:11px;font-weight:800;font-style:normal}
+.lgN{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgX{font-family:'Chivo Mono',monospace;font-size:11.5px;font-weight:700;color:var(--ink2)}
+
+/* squad */
+.sq{display:flex;align-items:center;gap:10px}
+.sqAv{display:flex}
+.sqAv i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  font-size:12px;font-weight:800;border:2px solid #fff;margin-left:-9px;font-style:normal}
+.sqAv i:first-child{margin-left:0}
+.sqAdd{background:var(--v100)!important;color:var(--v600)!important;font-size:16px!important}
+.sqN{font-size:12.5px;font-weight:700}
+.sqM{font-size:11px;color:var(--ink3)}
+.sqG{margin-top:12px;padding:12px;border-radius:13px;background:var(--v50);border:1px solid var(--line)}
+.sqGT{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--ink2)}
+.sqGT b{font-family:'Chivo Mono',monospace;color:var(--v700)}
+.sqGS{font-size:10.5px;color:var(--ink3);margin-top:8px;line-height:1.45}
+
+/* streak */
+.strk{display:flex;align-items:center;gap:11px}
+.strkF{font-size:26px}
+.strkN{font-family:'Chivo Mono',monospace;font-size:18px;font-weight:700;letter-spacing:-.04em}
+.strkS{font-size:11px;color:var(--ink3)}
+.frz{margin-left:auto;font-size:11px;font-weight:800;color:#2563EB;background:#E8F1FE;
+  padding:5px 9px;border-radius:8px}
+.pips{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:13px}
+.pip{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-size:13px;
+  background:var(--line2);color:var(--ink4)}
+.pip.hit{background:linear-gradient(160deg,#FFE7C2,#FFCE86)}
+.pip.frzD{background:#E3F0FE}
+.pip.now{background:var(--v100);outline:2px dashed var(--v300);outline-offset:-2px;color:var(--v600)}
+.pipL{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:6px;
+  font-size:9.5px;color:var(--ink4);text-align:center;font-weight:700}
+
+/* activity */
+.fi{display:flex;align-items:center;gap:10px;padding:9px 0}
+.fi+.fi{border-top:1px solid var(--line2)}
+.fIco{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:14px;flex-shrink:0}
+.fT{font-size:12.5px;font-weight:700;letter-spacing:-.012em}
+.fM{font-size:11px;color:var(--ink3);margin-top:1px}
+.fX{margin-left:auto;font-family:'Chivo Mono',monospace;font-size:11px;font-weight:700;color:var(--ok)}
+
+/* ══════ FEEDBACK ══════ */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:90}
+.cft{position:fixed;width:8px;height:12px;border-radius:2px;opacity:0}
+@keyframes cfall{0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.xpFloat{position:fixed;font-family:'Chivo Mono',monospace;font-size:16px;font-weight:700;
+  color:var(--goldD);text-shadow:0 2px 10px rgba(255,176,32,.6);animation:fup 1.3s var(--ez) forwards}
+@keyframes fup{0%{opacity:0;transform:translateY(0) scale(.7)}
+  22%{opacity:1;transform:translateY(-16px) scale(1.14)}
+  100%{opacity:0;transform:translateY(-58px) scale(1)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,140%);z-index:95;
+  display:flex;align-items:center;gap:11px;padding:12px 17px;border-radius:15px;
+  background:var(--ink);color:#fff;box-shadow:0 18px 44px -12px rgba(26,18,53,.6);
+  transition:transform .42s var(--spring);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.ti{font-size:19px}
+.toast b{display:block;font-size:13px;font-weight:700}
+.toast span{font-size:11.5px;color:#B7B2C7}
+.cheer{animation:chr .6s var(--spring)}
+@keyframes chr{0%,100%{transform:scale(1)}45%{transform:scale(1.012)}}
+
+@media(max-width:1000px){
+  .sb{position:fixed;left:-100%;transition:left .3s var(--ez)}
+  .sb.open{left:0}
+  .menuB{display:grid!important}
+}
+.menuB{display:none;width:36px;height:36px;border-radius:10px;background:var(--v50);
+  place-items:center;color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<div class="tick" id="tick">
+  <div class="tickIn" id="tickIn"></div>
+  <button class="tickX" id="tickX" aria-label="Dismiss"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+</div>
+
+<div class="app">
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sb" id="sb">
+    <a class="brand" href="dashboard_v4.html">
+      <div class="bm"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg></div>
+      <span class="bn">lumora</span>
+    </a>
+
+    <nav class="nav">
+      <a class="ni on" href="dashboard_v4.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2"/></svg>Dashboard</a>
+      <a class="ni" href="lessons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.4A1.4 1.4 0 015.4 4H10a3 3 0 013 3v13a2.4 2.4 0 00-2.4-2.4H4z"/><path d="M20 5.4A1.4 1.4 0 0018.6 4H14a3 3 0 00-3 3v13a2.4 2.4 0 012.4-2.4H20z"/></svg>Subjects<span class="nb">2</span></a>
+      <a class="ni" href="tests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2.4 2.4L16 8.6"/><rect x="3.6" y="4" width="16.8" height="17" rx="2.4"/><path d="M8.4 2.6v3M15.6 2.6v3"/></svg>Tests</a>
+      <a class="ni" href="analytics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>Analytics</a>
+      <a class="ni" href="grandprix_v2.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.6 4h10.8v6a5.4 5.4 0 11-10.8 0z"/><path d="M17.4 5.4h2.8a2.4 2.4 0 010 4.8h-1.2M6.6 5.4H3.8a2.4 2.4 0 000 4.8H5M9.4 20.4h5.2M12 15.4v5"/></svg>Grand Prix<span class="nb hot">1</span></a>
+      <a class="ni" href="badges.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.4"/><path d="M8.4 13.4L7 21l5-2.6L17 21l-1.4-7.6"/></svg>Badges<span class="nb">3</span></a>
+
+      <div class="nd"></div>
+      <a class="ni" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.6" r="4.2"/><path d="M4.4 20.4a7.6 7.6 0 0115.2 0"/></svg>Profile</a>
+      <a class="ni" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1v.3a2 2 0 11-4 0v-.2a1.6 1.6 0 00-2.8-1.1l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.6 15a2 2 0 01-1.8-2 2 2 0 012-2 1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0011 4.6a2 2 0 014 0 1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7 2 2 0 010 4z"/></svg>Settings</a>
+    </nav>
+
+    <div class="sbFoot">
+      <!-- Nova's own level — the companion grows as the student does -->
+      <div class="novaCard">
+        <div class="novaTop">
+          <svg class="novaMini" viewBox="0 0 200 200">
+            <ellipse cx="100" cy="116" rx="54" ry="58" fill="#6D28F5"/>
+            <ellipse cx="100" cy="128" rx="35" ry="42" fill="#EFEAFD"/>
+            <path d="M64 66c-5-14-2-25-2-25s12 4 19 14z" fill="#5B21E8"/>
+            <path d="M136 66c5-14 2-25 2-25s-12 4-19 14z" fill="#5B21E8"/>
+            <circle cx="82" cy="106" r="17" fill="#fff"/><circle cx="118" cy="106" r="17" fill="#fff"/>
+            <circle cx="84" cy="108" r="8.4" fill="#241660"/><circle cx="120" cy="108" r="8.4" fill="#241660"/>
+            <path d="M100 122l-7 9 7 5 7-5z" fill="#F59E0B"/>
+          </svg>
+          <div><div class="novaT">Nova · Level 12</div><div class="novaS">Your study buddy</div></div>
+        </div>
+        <div class="novaB"><i data-w="68%"></i></div>
+        <div class="novaX">3,400 / 5,000 XP</div>
+      </div>
+
+      <div class="pro">
+        <div class="proT">👑 Go Premium</div>
+        <p class="proS">Unlock every board PYQ, AI doubt solving, and your predicted-marks report.</p>
+        <button class="proB" id="upBtn">Upgrade Now →</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="body">
+    <!-- ══════ TOPBAR ══════ -->
+    <header class="top">
+      <button class="menuB" id="menuB" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <button class="qBtn" id="qBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        Search chapters, tests, notes…<span class="kbd">⌘K</span>
+      </button>
+      <div class="tbR">
+        <div class="wal">
+          <button class="wI" title="Day streak">🔥<b id="stN">27</b></button>
+          <div class="wSep"></div>
+          <button class="wI" title="XP">⚡<b id="xpN">0</b></button>
+          <div class="wSep"></div>
+          <button class="wI" title="Coins">🪙<b id="coN">0</b></button>
+        </div>
+        <button class="ib" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="d">3</span></button>
+        <a class="who" href="profile.html">
+          <div class="av">A</div>
+          <div><div class="wn">Aarav Sharma</div><div class="wm">Class 10 · Gold IV</div></div>
+        </a>
+      </div>
+    </header>
+
+    <div class="page">
+
+      <!-- ══════════════ ★ COMMAND DECK ══════════════ -->
+      <section class="deck" id="deck">
+        <div class="dIn">
+
+          <!-- NOVA -->
+          <div class="novaWrap">
+            <svg class="nova flt" id="nova" viewBox="0 0 200 200" role="img" aria-label="Nova, your study companion">
+              <defs>
+                <linearGradient id="ng" x1="46" y1="58" x2="154" y2="176" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#A78BFA"/><stop offset="1" stop-color="#6D28F5"/>
+                </linearGradient>
+              </defs>
+              <!-- feet -->
+              <path d="M84 168l-5 9M91 168l1 10M98 168l5 9" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+              <path d="M102 168l-5 9M109 168l1 10M116 168l5 9" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>
+              <!-- wings -->
+              <ellipse cx="46" cy="118" rx="13" ry="31" fill="#5B21E8"/>
+              <ellipse cx="154" cy="118" rx="13" ry="31" fill="#5B21E8"/>
+              <!-- ear tufts -->
+              <path d="M64 68c-5-15-2-26-2-26s12 4 19 15z" fill="#5B21E8"/>
+              <path d="M136 68c5-15 2-26 2-26s-12 4-19 15z" fill="#5B21E8"/>
+              <!-- body -->
+              <ellipse cx="100" cy="114" rx="55" ry="59" fill="url(#ng)"/>
+              <ellipse cx="100" cy="126" rx="36" ry="43" fill="#F1ECFE"/>
+              <!-- eyes -->
+              <circle cx="80" cy="104" r="19" fill="#fff"/><circle cx="120" cy="104" r="19" fill="#fff"/>
+              <g class="blink" style="transform-origin:100px 104px">
+                <circle cx="82" cy="106" r="9.4" fill="#241660"/><circle cx="118" cy="106" r="9.4" fill="#241660"/>
+                <circle cx="85.4" cy="102" r="3.2" fill="#fff"/><circle cx="121.4" cy="102" r="3.2" fill="#fff"/>
+              </g>
+              <!-- brows change with mood -->
+              <g id="brows" opacity="0">
+                <path d="M68 84l20 6M132 84l-20 6" stroke="#3B22A8" stroke-width="4.5" stroke-linecap="round"/>
+              </g>
+              <!-- beak -->
+              <path d="M100 120l-8 10 8 6 8-6z" fill="#F59E0B"/>
+              <!-- graduation cap -->
+              <path d="M76 68V56q24-9 48 0v12l-24-9z" fill="#241660"/>
+              <path d="M100 30l50 19-50 19-50-19z" fill="#160F35"/>
+              <g class="tass">
+                <path d="M142 46v22" stroke="#160F35" stroke-width="3.4" stroke-linecap="round"/>
+                <circle cx="142" cy="71" r="5.6" fill="#FFB020"/>
+              </g>
+              <!-- badge on chest -->
+              <circle cx="100" cy="150" r="11" fill="#FFB020" opacity=".95"/>
+              <text x="100" y="155" text-anchor="middle" font-size="12" font-weight="800" fill="#3A2400" font-family="Chivo Mono, monospace">12</text>
+            </svg>
+            <div class="bubble" id="bubble">
+              <span class="moodTag" id="moodTag">◆ Fired up</span>
+              <span id="bubbleTxt"></span>
+            </div>
+          </div>
+
+          <!-- MISSION -->
+          <div class="dMid">
+            <span class="dEye"><i class="dt"></i> Today's mission</span>
+            <h1>Clear <em>Work, Energy &amp; Power</em> before it costs you more.</h1>
+            <p class="dP">It's worth <b>6 board marks</b> and you're sitting at <b>48%</b>. One 40-minute
+              session gets you past the safe line and moves your rating by about 3.</p>
+            <div class="dRow">
+              <button class="go" id="startBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2l11-6.6z"/></svg>
+                Start · 40 min
+              </button>
+              <button class="alt" id="quickBtn">Only 5 minutes? Quick drill</button>
+              <span class="rw">Reward <b>+120 XP · 🪙 40</b></span>
+            </div>
+          </div>
+
+          <!-- COUNTDOWN + RATING -->
+          <div class="dRight">
+            <div class="cd">
+              <div class="cdE">🎓 Class 10 boards · March 2027</div>
+              <div class="cdN"><span id="exD">—</span><small>days left</small></div>
+              <div class="cdB"><i data-w="34%"></i></div>
+              <p class="cdF" id="exF">106 of 183 chapters done</p>
+            </div>
+            <div class="ratC">
+              <div class="ratR">
+                <svg viewBox="0 0 70 70" width="70" height="70">
+                  <circle cx="35" cy="35" r="29" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/>
+                  <circle cx="35" cy="35" r="29" fill="none" stroke="#FFC53D" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="182.2" stroke-dashoffset="182.2" data-off="54.7"
+                    style="transition:stroke-dashoffset 1.6s var(--ez)"/>
+                </svg>
+                <span class="ratV" id="brN">0</span>
+              </div>
+              <div>
+                <div class="ratT">Board Rating</div>
+                <p class="ratS">Predicted score out of 100</p>
+                <span class="ratD">▲ 4 this week</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ══════ QUESTS ══════ -->
+      <section>
+        <div class="qHead">
+          <div><h2>Daily quests</h2><p class="sub">Resets in <b id="qReset">—</b> · clear all three and Nova banks you a streak freeze</p></div>
+          <a class="lnk" href="profile.html#overview">How XP works</a>
+        </div>
+        <div class="qs" id="quests"></div>
+      </section>
+
+      <div class="cols">
+        <main class="main">
+
+          <!-- ══════ MARKS AT RISK ══════ -->
+          <section class="card risk">
+            <div class="riskH">
+              <div class="riskT">
+                <div class="riskI">⚠️</div>
+                <div><h2>Marks at risk</h2>
+                  <p class="sub">Board weightage × how well you actually know it. Biggest loss first.</p></div>
+              </div>
+              <div class="segs" id="riskSeg">
+                <button class="on" data-f="all">All</button>
+                <button data-f="Science">Science</button>
+                <button data-f="Maths">Maths</button>
+              </div>
+            </div>
+            <div class="rHdr"><span>Chapter</span><span>Board marks</span><span>Your mastery</span>
+              <span style="text-align:right">At risk</span><span></span></div>
+            <div id="riskList"></div>
+            <div class="riskF">
+              <span>Clearing the top three wins back about <b id="top3">0 marks</b> — roughly <b id="top3h">0 hours</b> of work.</span>
+              <button class="riskB" id="planBtn">Build my plan</button>
+            </div>
+          </section>
+
+          <!-- ══════ SUBJECTS ══════ -->
+          <section>
+            <div class="secH">
+              <div><h2>Your subjects</h2><p class="sub">Ring shows test accuracy · bar shows how much of the syllabus you've covered</p></div>
+              <a class="lnk" href="lessons.html">View all →</a>
+            </div>
+            <div class="sG" id="sG"></div>
+          </section>
+
+          <!-- ══════ ANALYTICS ══════ -->
+          <section class="card ana">
+            <div class="secH" style="margin-bottom:0">
+              <div><h2>How you studied</h2><p class="sub">Short daily sessions move the rating more than weekend cramming</p></div>
+              <div class="segs" id="anaSeg"><button class="on" data-r="7">This week</button><button data-r="14">2 weeks</button></div>
+            </div>
+            <div class="duo">
+              <div><p class="chT">Study time (hours)</p><div class="bars" id="bars"></div></div>
+              <div><p class="chT">XP earned</p>
+                <div class="xpc" id="xpc">
+                  <svg viewBox="0 0 340 144" preserveAspectRatio="none" aria-label="XP earned per day">
+                    <defs><linearGradient id="xg" x1="0" y1="0" x2="0" y2="1">
+                      <stop stop-color="#6D28F5" stop-opacity=".26"/><stop offset="1" stop-color="#6D28F5" stop-opacity="0"/>
+                    </linearGradient></defs>
+                    <g id="xG"></g>
+                  </svg>
+                  <div class="xtip" id="xtip"></div>
+                </div>
+              </div>
+            </div>
+            <div class="anaF">
+              <span>Study time <b id="totH">0h</b></span>
+              <span>XP earned <b id="totXP">0</b></span>
+              <span>Best day <b id="bestD">—</b></span>
+            </div>
+          </section>
+        </main>
+
+        <!-- ══════ RIGHT RAIL ══════ -->
+        <aside class="rc">
+          <div class="chest">
+            <span class="chE">Daily chest</span>
+            <div class="chBox" id="chBox">🎁</div>
+            <div class="chT" id="chT">Ready to open</div>
+            <p class="chS" id="chS">One a day. Contents change — XP, coins, a streak freeze or a frame for Nova.</p>
+            <button class="chB" id="chB">Open chest</button>
+          </div>
+
+          <div>
+            <div class="secH" id="league"><div><h2>Gold League</h2><p class="sub">Your group of 10 · resets Sunday</p></div><a class="lnk" href="#league">Table</a></div>
+            <div class="card rcB">
+              <div class="zone zUp">▲ Promotion · top 3</div>
+              <div id="lgList"></div>
+              <div class="zone zDn">▼ Demotion · bottom 2</div>
+              <p class="sub" style="margin-top:9px">You're <b style="color:var(--v700)">60 XP</b> off 3rd. That's one drill.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="secH" id="squad"><div><h2>Your squad</h2><p class="sub">One goal, split four ways</p></div><a class="lnk" href="#squad">Manage</a></div>
+            <div class="card rcB">
+              <div class="sq">
+                <div class="sqAv"><i style="background:#6D28F5">A</i><i style="background:#10B981">M</i><i style="background:#F43F5E">D</i><i class="sqAdd">+</i></div>
+                <div><div class="sqN">Byte Squad</div><div class="sqM">3 members · you're leading</div></div>
+              </div>
+              <div class="sqG">
+                <div class="sqGT"><span>Weekly squad goal</span><b>1,840 / 2,500</b></div>
+                <div class="bar" style="margin-top:8px"><i data-w="74%" style="background:linear-gradient(90deg,var(--v400),var(--v600))"></i></div>
+                <p class="sqGS">Hit 2,500 XP together by Sunday and all three of you get a rare frame.</p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="secH"><h2>Streak</h2><a class="lnk" href="analytics.html">History</a></div>
+            <div class="card rcB">
+              <div class="strk">
+                <span class="strkF">🔥</span>
+                <div><div class="strkN">27 days</div><div class="strkS">Personal best — keep it alive</div></div>
+                <span class="frz">🧊 2</span>
+              </div>
+              <div class="pips" id="pips"></div>
+              <div class="pipL" id="pipL"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="secH"><h2>Recent activity</h2><a class="lnk" href="analytics.html">See all</a></div>
+            <div class="card rcB" style="padding-top:4px;padding-bottom:4px">
+              <div class="fi"><div class="fIco" style="background:var(--phyL)">📝</div>
+                <div><div class="fT">Cleared Kinematics test</div><div class="fM">Physics · 87% · 2h ago</div></div><span class="fX">+20 XP</span></div>
+              <div class="fi"><div class="fIco" style="background:var(--cheL)">🎬</div>
+                <div><div class="fT">Watched Chemical Bonding 3/6</div><div class="fM">Chemistry · 5h ago</div></div><span class="fX">+15 XP</span></div>
+              <div class="fi"><div class="fIco" style="background:var(--goldL)">🏅</div>
+                <div><div class="fT">Earned Speed Learner</div><div class="fM">Badge · yesterday</div></div><span class="fX">+50 XP</span></div>
+              <div class="fi"><div class="fIco" style="background:var(--matL)">📐</div>
+                <div><div class="fT">Beat Rahul in Polynomials</div><div class="fM">Maths · 92% · yesterday</div></div><span class="fX">+35 XP</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+<div class="toast" id="toast"><div class="ti" id="toastIco">⭐</div>
+  <div><b id="toastT">Done</b><span id="toastS"></span></div></div>
+
+<script>
+/* ═══════════ STATE ═══════════ */
+let XP=4250, COINS=780, BR=70, STREAK=27, TODAY_XP=40;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CFT=['#FFB020','#6D28F5','#10B981','#3B82F6','#F43F5E','#FFC53D'];
+const fx=$('#fx');
+
+/* ticker — Class 9-10 events, not JEE. See the note in the write-up. */
+const TICK=[
+  '🔬 <b>Science Olympiad</b> — Aug 12 · registration open, 980 students in',
+  '📝 <b>Half-yearly mock</b> — Aug 3 · covers 9 chapters, unlocks in 5 days',
+  '⚡ <b>Maths Speed Challenge</b> — live now · 4 minutes, 20 questions',
+  '🧊 <b>Streak Weekend</b> — Sat &amp; Sun · double XP on every drill'
+];
+
+const CH=[
+  {n:'Work, Energy & Power', s:'Science',c:'#7C3AED',w:6,m:48,hrs:3},
+  {n:'Chemical Bonding',     s:'Science',c:'#F43F5E',w:7,m:52,hrs:3},
+  {n:'Quadratic Equations',  s:'Maths',  c:'#3B82F6',w:8,m:61,hrs:2},
+  {n:'Light — Reflection',   s:'Science',c:'#7C3AED',w:7,m:66,hrs:2},
+  {n:'Trigonometry',         s:'Maths',  c:'#3B82F6',w:9,m:71,hrs:2},
+  {n:'Life Processes',       s:'Science',c:'#10B981',w:6,m:74,hrs:1},
+  {n:'Carbon Compounds',     s:'Science',c:'#F43F5E',w:8,m:83,hrs:1},
+  {n:'Coordinate Geometry',  s:'Maths',  c:'#3B82F6',w:6,m:88,hrs:1}
+];
+const TOTW=CH.reduce((a,c)=>a+c.w,0);
+const risk=c=>Math.max(0,c.w*(85-c.m)/100);   /* 85% = safe-before-boards line */
+
+const SUBJECTS=[
+  {name:'Physics',  icon:'⚛️',c:'#7C3AED',g:'linear-gradient(150deg,#8B5CF8,#6D28F5)',score:91,ch:[28,31],tests:12},
+  {name:'Maths',    icon:'📐',c:'#3B82F6',g:'linear-gradient(150deg,#60A5FA,#2563EB)',score:84,ch:[24,29],tests:10},
+  {name:'Chemistry',icon:'🧪',c:'#F43F5E',g:'linear-gradient(150deg,#FB7185,#E11D48)',score:73,ch:[18,27],tests:8},
+  {name:'Biology',  icon:'🌱',c:'#10B981',g:'linear-gradient(150deg,#34D399,#059669)',score:68,ch:[16,24],tests:6}
+];
+const QUESTS=[
+  {i:'⚡',bg:'#F1EAFE',t:'Earn 60 XP',s:'Anything counts',now:40,goal:60,u:'XP',xp:15,co:10},
+  {i:'🎬',bg:'#E8F1FE',t:'Finish 2 lessons',s:'Light — Refraction is next',now:1,goal:2,u:'lessons',xp:20,co:15},
+  {i:'🎯',bg:'#FFEDF0',t:'Score 80%+ in a test',s:'Chemical Reactions is due',now:0,goal:1,u:'test',xp:30,co:25}
+];
+const WEEK=[{d:'W',s:'hit'},{d:'T',s:'hit'},{d:'F',s:'hit'},{d:'S',s:'frzD'},{d:'S',s:'hit'},{d:'M',s:'hit'},{d:'T',s:'now'}];
+const STUDY7=[{d:'Mon',h:2.4},{d:'Tue',h:4.0},{d:'Wed',h:1.8},{d:'Thu',h:3.6},{d:'Fri',h:4.2},{d:'Sat',h:3.2},{d:'Sun',h:1.8}];
+const STUDY14=[{d:'M',h:3.1},{d:'T',h:2.1},{d:'W',h:3.4},{d:'T',h:1.2},{d:'F',h:2.8},{d:'S',h:4.4},{d:'S',h:2.0},
+  {d:'M',h:2.4},{d:'T',h:4.0},{d:'W',h:1.8},{d:'T',h:3.6},{d:'F',h:4.2},{d:'S',h:3.2},{d:'S',h:1.8}];
+const XP7=[60,110,45,90,130,75,40], XP14=[70,55,95,30,80,120,60,60,110,45,90,130,75,40];
+const LG=[{r:1,n:'Priya K.',x:940,c:'#FFB020'},{r:2,n:'Rahul V.',x:870,c:'#6D28F5'},
+  {r:3,n:'Sneha I.',x:750,c:'#10B981'},{r:4,n:'Aarav S.',x:690,c:'#5B21E8',me:1},
+  {r:5,n:'Kavya N.',x:640,c:'#F43F5E'},{r:6,n:'Ishan P.',x:520,c:'#3B82F6'}];
+
+/* ═══════════ TICKER ═══════════ */
+/* duplicated once so the -50% translate loops seamlessly */
+$('#tickIn').innerHTML=[...TICK,...TICK].map(t=>`<span>${t}</span>`).join('');
+$('#tickX').onclick=()=>$('#tick').classList.add('off');
+
+/* ═══════════ ★ NOVA — mood is derived, not decorative ═══════════
+   Four states, driven by real signals: streak alive? goal met? marks bleeding? */
+const MOODS={
+  fired:  {tag:'◆ Fired up',  txt:()=>`<b>${STREAK} days</b> and counting. You're the only one in your squad who hasn't missed this month.`},
+  focused:{tag:'◆ Focused',   txt:()=>`You're <b>${60-TODAY_XP} XP</b> off today's goal. One drill closes it.`},
+  worried:{tag:'◆ Worried',   txt:()=>`<b>4 chapters</b> are bleeding marks. Start with Work, Energy & Power — it's the cheapest fix.`},
+  sleepy: {tag:'◆ Sleepy',    txt:()=>`Nothing logged today yet. Even 5 minutes keeps the <b>${STREAK}-day</b> streak alive.`}
+};
+function novaMood(){
+  const totalRisk=CH.reduce((a,c)=>a+risk(c),0);
+  if(TODAY_XP===0) return 'sleepy';
+  if(totalRisk>=11) return 'worried';
+  if(TODAY_XP>=60 && STREAK>=7) return 'fired';
+  return 'focused';
+}
+function paintNova(){
+  const m=novaMood(), M=MOODS[m];
+  $('#moodTag').textContent=M.tag;
+  $('#bubbleTxt').innerHTML=M.txt();
+  $('#brows').setAttribute('opacity', m==='worried'?'1':'0');
+  $('#nova').style.animationDuration = m==='sleepy'?'7s':'5s';
+}
+paintNova();
+$('#nova').onclick=()=>{
+  const n=$('#nova'); n.classList.add('pop'); setTimeout(()=>n.classList.remove('pop'),560);
+  const lines=['Revision beats new chapters this close to boards.',
+    'Your Maths is your strongest paper — protect it, don\'t over-study it.',
+    'Chemical Bonding has come in the board paper 6 years running.',
+    'Two 20-minute sessions beat one 40-minute one. Split it.'];
+  toast('🦉','Nova says',lines[Math.floor(Math.random()*lines.length)]);
+};
+
+/* ═══════════ COUNTERS ═══════════ */
+function countTo(el,to,dur=1300){
+  if(RM){el.textContent=to.toLocaleString('en-IN');return}
+  const t0=performance.now();
+  const tick=t=>{const p=Math.min(1,(t-t0)/dur);
+    el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('en-IN');
+    if(p<1) requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+countTo($('#xpN'),XP); countTo($('#coN'),COINS); countTo($('#brN'),BR,1600);
+
+/* ═══════════ MARKS AT RISK ═══════════ */
+let riskFilter='all';
+function renderRisk(){
+  const rows=CH.filter(c=>riskFilter==='all'||c.s===riskFilter).slice().sort((a,b)=>risk(b)-risk(a));
+  $('#riskList').innerHTML=rows.map(c=>{
+    const lost=risk(c), sev=lost>=2.5?'var(--bad)':lost>=1.2?'var(--warn)':'var(--ok)';
+    return `<div class="rRow"><button class="rMain" data-n="${c.n}">
+      <span><b class="rNm">${c.n}</b>
+        <span class="rSub"><i class="rDot" style="background:${c.c}"></i>${c.s} · ${c.hrs}h to fix</span></span>
+      <span class="rW">${c.w}<small> / ${TOTW}</small></span>
+      <span class="bullet">
+        <i class="bWrap"><i class="bFill" data-w="${c.m}%" style="background:${c.c}"></i><i class="bTarget"></i></i>
+        <b class="bPct">${c.m}%</b></span>
+      <span class="rLoss" style="color:${sev}">−${lost.toFixed(1)}</span>
+      <span class="rGo"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>
+    </button></div>`}).join('');
+  requestAnimationFrame(()=>$$('#riskList .bFill').forEach((b,i)=>setTimeout(()=>b.style.width=b.dataset.w,60+i*50)));
+  const t3=rows.slice(0,3);
+  $('#top3').textContent=t3.reduce((a,c)=>a+risk(c),0).toFixed(0)+' marks';
+  $('#top3h').textContent=t3.reduce((a,c)=>a+c.hrs,0)+' hours';
+}
+renderRisk();
+$('#riskSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#riskSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  riskFilter=b.dataset.f;renderRisk()};
+$('#riskList').addEventListener('click',e=>{const b=e.target.closest('.rMain');if(!b)return;
+  location.href='lessons.html'});
+$('#planBtn').onclick=()=>location.href='lessons.html';
+
+/* ═══════════ QUESTS ═══════════ */
+function renderQ(){
+  $('#quests').innerHTML=QUESTS.map((q,i)=>{
+    const pct=Math.min(100,Math.round(q.now/q.goal*100)), done=q.now>=q.goal;
+    return `<article class="q${done?' done':''}" data-i="${i}">
+      <div class="qT"><div class="qI" style="background:${q.bg}">${q.i}</div>
+        <div><div class="qN">${q.t}</div><div class="qS">${q.s}</div></div>
+        <span class="qX">+${q.xp}</span></div>
+      <div class="bar" style="margin-top:13px"><i style="width:${pct}%;background:linear-gradient(90deg,var(--v400),var(--v600))"></i></div>
+      <div class="qF"><span>${q.now}/${q.goal} ${q.u}</span><span>${pct}%</span></div>
+      ${done?'<div class="qD">✓ Claimed</div>':'<button class="qB">Mark done</button>'}
+    </article>`}).join('');
+}
+renderQ();
+$('#quests').addEventListener('click',e=>{
+  const b=e.target.closest('.qB');if(!b)return;
+  const card=b.closest('.q'), q=QUESTS[+card.dataset.i], r=b.getBoundingClientRect();
+  q.now=q.goal; TODAY_XP+=q.xp; renderQ(); award(q.xp,q.co,r); paintNova();
+  if(QUESTS.every(x=>x.now>=x.goal)){
+    setTimeout(()=>{burst(innerWidth/2,innerHeight/2.4,46);
+      XP+=50; countTo($('#xpN'),XP,600);
+      toast('🧊','All three cleared','Nova banked you a streak freeze · +50 XP bonus')},420);
+  } else toast('⭐','Quest done',`+${q.xp} XP · ${QUESTS.filter(x=>x.now<x.goal).length} left today`);
+});
+
+/* ═══════════ SUBJECTS ═══════════ */
+$('#sG').innerHTML=SUBJECTS.map(s=>{
+  const pct=Math.round(s.ch[0]/s.ch[1]*100), C=2*Math.PI*20;
+  return `<article class="sC" style="background:${s.g}">
+    <div class="sT"><div class="sI">${s.icon}</div>
+      <div><b class="sN">${s.name}</b><span class="sM">${s.ch[1]} chapters · ${s.tests} tests</span></div>
+      <div class="sR"><svg width="48" height="48" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(0,0,0,.24)" stroke-width="5"/>
+        <circle cx="24" cy="24" r="20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"
+          stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C-C*s.score/100).toFixed(1)}"
+          style="transition:stroke-dashoffset 1.2s var(--ez)"/></svg>
+        <span>${s.score}%</span></div></div>
+    <div class="sBar"><i data-w="${pct}%"></i></div>
+    <div class="sF"><span>${s.ch[0]}/${s.ch[1]} chapters</span><span>${pct}% covered</span></div>
+    <button class="sGo" style="color:${s.c}">Continue
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </button></article>`}).join('');
+$$('.sGo').forEach(b=>b.onclick=()=>location.href='lessons.html');
+
+/* ═══════════ LEAGUE · STREAK ═══════════ */
+$('#lgList').innerHTML=LG.map(p=>`<div class="lgR${p.me?' me':''}">
+  <span class="lgP">${p.r}</span><i class="lgA" style="background:${p.c}">${p.n[0]}</i>
+  <span class="lgN">${p.me?'You':p.n}</span><span class="lgX">${p.x} XP</span></div>`).join('');
+$('#pips').innerHTML=WEEK.map(d=>`<div class="pip ${d.s}">${d.s==='frzD'?'🧊':d.s==='now'?'·':'🔥'}</div>`).join('');
+$('#pipL').innerHTML=WEEK.map(d=>`<span>${d.d}</span>`).join('');
+
+/* ═══════════ DAILY CHEST ═══════════ */
+const LOOT=[
+  {i:'🪙',t:'120 coins',s:'Spend on frames and themes for Nova',xp:0,co:120},
+  {i:'⚡',t:'80 XP',s:'Straight onto your league total',xp:80,co:0},
+  {i:'🧊',t:'Streak freeze',s:'Covers one missed day. You now have 3.',xp:0,co:0},
+  {i:'🎓',t:'Scholar frame',s:'Rare · now on Nova',xp:0,co:0},
+  {i:'📄',t:'PYQ pack',s:'20 past board questions for Science',xp:40,co:0}
+];
+let chestDone=false;
+function openChest(){
+  if(chestDone) return; chestDone=true;
+  const box=$('#chBox'), btn=$('#chB');
+  box.classList.add('shake'); btn.disabled=true; btn.textContent='Opening…';
+  setTimeout(()=>{
+    const L=LOOT[Math.floor(Math.random()*LOOT.length)];
+    box.classList.remove('shake'); box.textContent=L.i;
+    $('#chT').textContent=L.t; $('#chS').textContent=L.s;
+    btn.textContent='Come back tomorrow';
+    const r=box.getBoundingClientRect();
+    burst(r.left+r.width/2,r.top+r.height/2,34);
+    if(L.xp){XP+=L.xp; countTo($('#xpN'),XP,600); floatXP(r.left,r.top-10,`+${L.xp} XP`)}
+    if(L.co){COINS+=L.co; countTo($('#coN'),COINS,600)}
+    toast(L.i,'Chest opened',L.t+' · '+L.s);
+  },RM?0:560);
+}
+$('#chB').onclick=openChest; $('#chBox').onclick=openChest;
+
+/* ═══════════ CHARTS ═══════════ */
+function renderCharts(r){
+  const d=r===14?STUDY14:STUDY7, x=r===14?XP14:XP7;
+  const mx=Math.max(...d.map(v=>v.h)), tt=d.reduce((a,b)=>a+b.h,0);
+  $('#bars').innerHTML=d.map((v,i)=>`<div class="bc${i===d.length-1?' now':''}">
+    <span class="bv">${v.h}</span><span class="bt"><span class="bf" data-h="${Math.round(v.h/mx*100)}%"></span></span>
+    <span class="bd">${v.d}</span></div>`).join('');
+  requestAnimationFrame(()=>$$('#bars .bf').forEach(b=>b.style.height=b.dataset.h));
+  const H=Math.floor(tt);
+  $('#totH').textContent=`${H}h ${Math.round((tt-H)*60)}m`;
+  $('#totXP').textContent=x.reduce((a,b)=>a+b,0).toLocaleString('en-IN');
+  const best=d.reduce((a,b)=>b.h>a.h?b:a);
+  $('#bestD').textContent=`${best.d} · ${best.h}h`;
+
+  const W=340,HT=144,PL=8,PR=8,PT=18,PB=22,iw=W-PL-PR,ih=HT-PT-PB;
+  const hi=Math.max(...x)*1.15;
+  const X=i=>PL+(i/(x.length-1))*iw, Y=v=>PT+ih-(v/hi)*ih;
+  const pts=x.map((v,i)=>[X(i),Y(v)]);
+  let path='M'+pts[0][0].toFixed(1)+' '+pts[0][1].toFixed(1);
+  for(let i=1;i<pts.length;i++){
+    const p0=pts[i-1],p1=pts[i],cx=(p0[0]+p1[0])/2;
+    path+=` C${cx.toFixed(1)} ${p0[1].toFixed(1)}, ${cx.toFixed(1)} ${p1[1].toFixed(1)}, ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+  }
+  let g='';
+  [0,.5,1].forEach(f=>{const yy=PT+ih*f;g+=`<line class="xgr" x1="${PL}" y1="${yy}" x2="${W-PR}" y2="${yy}"/>`});
+  g+=`<path class="xa" d="${path} L${pts[pts.length-1][0].toFixed(1)} ${PT+ih} L${PL} ${PT+ih} Z"/>`;
+  g+=`<path class="xl" id="xpPath" d="${path}"/>`;
+  pts.forEach((p,i)=>{
+    g+=`<circle class="xd" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" data-v="${x[i]}" data-x="${p[0].toFixed(1)}" data-y="${p[1].toFixed(1)}"/>`;
+    if(r===7) g+=`<text class="xt" x="${p[0].toFixed(1)}" y="${HT-4}" text-anchor="middle">${d[i].d}</text>`;
+  });
+  $('#xG').innerHTML=g;
+  const P=$('#xpPath'), L=P.getTotalLength();
+  P.style.strokeDasharray=L; P.style.strokeDashoffset=RM?0:L;
+  requestAnimationFrame(()=>{P.style.strokeDashoffset=0; $('#xpc').classList.add('in')});
+  wireTip();
+}
+function wireTip(){
+  const tip=$('#xtip'), box=$('#xpc');
+  $$('#xG .xd').forEach(dot=>{
+    dot.style.cursor='pointer';
+    dot.addEventListener('mouseenter',()=>{
+      const sv=box.querySelector('svg').getBoundingClientRect();
+      tip.textContent=dot.dataset.v+' XP';
+      tip.style.left=(+dot.dataset.x/340*sv.width)+'px';
+      tip.style.top=(+dot.dataset.y/144*sv.height)+'px';
+      tip.classList.add('on');
+    });
+    dot.addEventListener('mouseleave',()=>tip.classList.remove('on'));
+  });
+}
+renderCharts(7);
+$('#anaSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  $$('#anaSeg button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  $('#xpc').classList.remove('in'); renderCharts(+b.dataset.r)};
+
+/* ═══════════ COUNTDOWNS ═══════════ */
+(function(){
+  const two=n=>String(n).padStart(2,'0');
+  const boards=new Date('2027-03-01T10:00:00');
+  const go=()=>{
+    const now=new Date(), mid=new Date(now); mid.setHours(24,0,0,0);
+    const m=mid-now;
+    $('#qReset').textContent=`${Math.floor(m/36e5)}h ${two(Math.floor(m/6e4)%60)}m`;
+    $('#exD').textContent=Math.max(0,Math.ceil((boards-now)/864e5));
+  };
+  go(); setInterval(go,30000);
+})();
+
+/* ═══════════ ACTIONS ═══════════ */
+function award(xp,co,r){
+  XP+=xp; COINS+=co||0;
+  countTo($('#xpN'),XP,600); if(co) countTo($('#coN'),COINS,600);
+  if(RM) return;
+  burst(r.left+r.width/2,r.top+r.height/2,18);
+  floatXP(r.left,r.top-8,`+${xp} XP`);
+  const d=$('#deck'); d.classList.add('cheer'); setTimeout(()=>d.classList.remove('cheer'),1500);
+}
+$('#startBtn').onclick=()=>location.href='lesson_v2.html';
+$('#quickBtn').onclick=()=>location.href='tests.html';
+$('#upBtn').onclick=()=>toast('👑','Lumora Plus','Every board PYQ, AI doubts, predicted-marks report');
+$('#qBtn').onclick=()=>toast('🔍','Search','Press ⌘K anywhere to jump to a chapter');
+$('#menuB').onclick=()=>$('#sb').classList.toggle('open');
+document.addEventListener('keydown',e=>{
+  if(e.key==='k'&&(e.metaKey||e.ctrlKey)){e.preventDefault();toast('🔍','Search','Type a chapter, test or topic')}
+});
+
+/* ═══════════ FEEDBACK ═══════════ */
+function burst(x,y,n=18){
+  if(RM) return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i'); p.className='cft';
+    const ang=Math.random()*Math.PI*2, dist=45+Math.random()*120;
+    p.style.cssText=`left:${x}px;top:${y}px;background:${CFT[i%CFT.length]};
+      --dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist+60}px;--rot:${Math.random()*720-360}deg;
+      animation:cfall ${700+Math.random()*450}ms cubic-bezier(.2,.7,.3,1) forwards`;
+    fx.appendChild(p); setTimeout(()=>p.remove(),1250);
+  }
+}
+function floatXP(x,y,txt){
+  if(RM) return;
+  const el=document.createElement('div'); el.className='xpFloat'; el.textContent=txt;
+  el.style.cssText+=`left:${x}px;top:${y}px`;
+  fx.appendChild(el); setTimeout(()=>el.remove(),1300);
+}
+let tT;
+function toast(ico,title,sub){
+  const t=$('#toast');
+  $('#toastIco').textContent=ico; $('#toastT').textContent=title; $('#toastS').textContent=sub;
+  t.classList.add('show'); clearTimeout(tT);
+  tT=setTimeout(()=>t.classList.remove('show'),2900);
+}
+
+/* ═══════════ SCROLL REVEAL ═══════════ */
+(function(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;
+    if(el.dataset.w)   setTimeout(()=>el.style.width=el.dataset.w,120);
+    if(el.dataset.off) setTimeout(()=>el.setAttribute('stroke-dashoffset',el.dataset.off),180);
+    io.unobserve(el);
+  }),{threshold:.2});
+  document.querySelectorAll('[data-w],[data-off]').forEach(el=>io.observe(el));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lesson · Lumora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Chivo+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ══════════════════════════════════════════════════════════════════════════
+   LUMORA · LESSON
+
+   This is the most naturally competitive surface in the product, and the
+   original treated it like a product catalogue: a date, a status pill, and
+   four cards repeating facts the banner had already given.
+
+   A competitive event page needs three things it didn't have:
+     · a CLOCK      — "closes in 2d 04h" beats "July 15, 2026" every time
+     · STAKES       — where did I finish last time, what's one rung up
+     · A REASON to care about the locked ones — the unlock rule, in words
+
+   White rail, violet banner (the old blue one belonged to another product).
+   ══════════════════════════════════════════════════════════════════════════ */
+:root{
+  --v900:#1E0B4A; --v800:#2E1065; --v700:#4C1D95; --v600:#5B21E8; --v500:#6D28F5;
+  --v400:#8B5CF8; --v300:#B49BFB; --v200:#DDD2FE; --v100:#EDE6FE; --v50:#F7F4FF;
+  --bg:#F6F4FD; --card:#FFFFFF; --cardAlt:#FBFAFF;
+  --ink:#1A1235; --ink2:#4A4468; --ink3:#8B85A3; --ink4:#B7B2C7;
+  --line:#EDEAF7; --line2:#F5F3FB; --track:#EBE7F7;
+  --gold:#FFB020; --goldL:#FFF3DA; --goldD:#B87700;
+  --silver:#9CA3AF; --silverL:#F1F5F9; --silverD:#64748B;
+  --bronze:#CD7F32; --bronzeL:#FBEEE0; --bronzeD:#A2601F;
+  --ok:#10B981; --okL:#E4FAF1; --bad:#F43F5E; --badL:#FFEDF0;
+  --warn:#F59E0B; --warnL:#FEF5E4; --live:#EF4444; --liveL:#FEE9E9;
+  --phy:#7C3AED; --phyL:#F1EAFE;
+  --mat:#3B82F6; --matL:#E8F1FE;
+  --che:#F43F5E; --cheL:#FFEDF0;
+  --bio:#10B981; --bioL:#E4FAF1;
+  --jee:#F97316; --jeeL:#FFF0E6;
+  --ez:cubic-bezier(.22,.68,.25,1);
+  --spring:cubic-bezier(.34,1.56,.5,1);
+  --sh1:0 1px 2px rgba(26,18,53,.04);
+  --sh2:0 2px 8px rgba(26,18,53,.05), 0 14px 30px -18px rgba(26,18,53,.22);
+  --sh3:0 12px 26px -8px rgba(26,18,53,.14), 0 32px 60px -30px rgba(46,16,101,.42);
+  --shV:0 14px 34px -10px rgba(109,40,245,.5);
+  --sbW:236px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  transition:background .4s var(--ez),color .4s var(--ez)}
+h1,h2,h3,h4{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.028em}
+p{margin:0}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+a{text-decoration:none;color:inherit}
+svg{display:block}
+input{font-family:inherit;font-size:inherit;color:inherit}
+::selection{background:var(--v200)}
+:focus{outline:none}
+:focus-visible{outline:2.5px solid var(--v500);outline-offset:3px;border-radius:10px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.mono{font-family:'Chivo Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+
+.app{display:flex;min-height:100vh}
+
+/* ══════ SIDEBAR — same language as the dashboard ══════ */
+.sb{width:var(--sbW);flex-shrink:0;background:var(--card);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;padding:18px 13px 15px;position:sticky;top:0;height:100vh;z-index:40;
+  transition:background .4s var(--ez)}
+.brand{display:flex;align-items:center;gap:9px;padding:2px 7px 20px;color:inherit}
+.bm{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(140deg,var(--v400),var(--v600));box-shadow:var(--shV);
+  transition:transform .45s var(--spring)}
+.bm:hover{transform:rotate(-12deg) scale(1.08)}
+.bn{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.045em}
+
+.nav{display:flex;flex-direction:column;gap:1px}
+.ni{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:10px;color:var(--ink2);
+  font-weight:500;font-size:13.5px;position:relative;transition:.2s var(--ez);width:100%;text-align:left}
+.ni svg{width:18px;height:18px;flex-shrink:0;color:var(--ink3);transition:.2s var(--ez)}
+.ni:hover{background:var(--v50);color:var(--v600)}
+.ni:hover svg{color:var(--v500)}
+.ni.on{background:var(--v100);color:var(--v700);font-weight:700}
+.ni.on svg{color:var(--v600)}
+.ni.on::before{content:'';position:absolute;left:-13px;top:9px;bottom:9px;width:3px;
+  border-radius:0 3px 3px 0;background:var(--v600)}
+.nb{margin-left:auto;min-width:19px;height:19px;padding:0 6px;border-radius:999px;background:var(--bad);
+  color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center}
+.nb.hot{background:var(--gold);color:#3A2400}
+.nd{height:1px;background:var(--line);margin:10px 6px}
+
+.sbFoot{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.pro{border-radius:16px;padding:14px;position:relative;overflow:hidden;
+  background:linear-gradient(155deg,var(--v600),var(--v800))}
+.pro::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(110px 70px at 86% -8%,rgba(255,176,32,.42),transparent 70%)}
+.proT{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:13.5px;
+  font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.proS{position:relative;font-size:10.5px;color:#CBBEFB;line-height:1.45;margin:5px 0 11px}
+.proB{position:relative;width:100%;padding:9px;border-radius:10px;font-size:12px;font-weight:800;
+  background:linear-gradient(135deg,#FFC53D,var(--gold));color:#3A2400;transition:.2s var(--spring)}
+.proB:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(255,176,32,.5)}
+
+.menuB{display:none;width:36px;height:36px;border-radius:10px;background:var(--v50);
+  place-items:center;color:var(--ink2)}
+@media(max-width:1000px){
+  .sb{position:fixed;left:-100%;transition:left .3s var(--ez)}
+  .sb.open{left:0}
+  .menuB{display:grid!important}
+}
+.rLv{display:flex;align-items:center;gap:11px;padding:11px;border-radius:15px;
+  background:linear-gradient(155deg,var(--card),var(--v50));border:1px solid var(--line);flex-shrink:0}
+.rLvRing{position:relative;width:34px;height:34px;flex-shrink:0;display:grid;place-items:center}
+.rLvRing svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rLvN{font-family:'Chivo Mono',monospace;font-size:12px;font-weight:700;color:var(--v600)}
+.rLvT{font-size:11.5px;font-weight:800;white-space:nowrap;line-height:1.2}
+.rLvS{font-family:'Chivo Mono',monospace;font-size:10px;color:var(--ink3)}
+
+/* ══════ TOPBAR ══════ */
+.body{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:66px;flex-shrink:0;background:color-mix(in srgb,var(--card) 88%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:12px;padding:0 22px;position:sticky;top:0;z-index:38}
+.srch{flex:1;max-width:520px;position:relative}
+.srch input{width:100%;padding:11px 14px 11px 40px;border-radius:12px;border:1.5px solid transparent;
+  background:var(--v50);font-size:13.5px;outline:none;transition:.2s var(--ez)}
+.srch input::placeholder{color:var(--ink3)}
+.srch input:focus{background:var(--card);border-color:var(--v300);box-shadow:0 0 0 4px rgba(109,40,245,.1)}
+.srch .si{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink3);pointer-events:none}
+.tbR{display:flex;align-items:center;gap:9px;margin-left:auto}
+.wal{display:flex;align-items:center;gap:2px;background:var(--v50);border:1px solid var(--line);
+  border-radius:12px;padding:4px}
+.wI{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:8px;font-size:13px;
+  font-weight:800;transition:.2s var(--ez)}
+.wI:hover{background:var(--card);box-shadow:var(--sh1)}
+.wI b{font-family:'Chivo Mono',monospace;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.wSep{width:1px;height:16px;background:var(--line)}
+.ib{width:38px;height:38px;border-radius:12px;background:var(--v50);display:grid;place-items:center;
+  color:var(--ink2);position:relative;transition:.2s var(--ez)}
+.ib:hover{background:var(--v100);color:var(--v600)}
+.ib .d{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;
+  background:var(--bad);border:2px solid var(--card)}
+.proChip{display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:12px;
+  background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400;font-size:12.5px;
+  font-weight:800;box-shadow:0 6px 16px -4px rgba(255,176,32,.55);transition:.2s var(--spring)}
+.proChip:hover{transform:translateY(-2px);box-shadow:0 12px 24px -6px rgba(255,176,32,.65)}
+.avT{position:relative;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  color:#fff;font-weight:800;font-size:15px;font-family:'Bricolage Grotesque',sans-serif;
+  background:linear-gradient(140deg,var(--v400),var(--v600));cursor:pointer}
+.avT::after{content:'';position:absolute;inset:-3px;border-radius:15px;border:2px solid var(--gold)}
+@media(max-width:860px){.proChip span{display:none}.proChip{padding:9px 12px}.wI.hs,.wSep.hs{display:none}}
+
+.page{padding:22px;max-width:1420px;width:100%;margin:0 auto;
+  display:flex;flex-direction:column;gap:20px}
+@media(max-width:900px){.page{padding:16px}}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LESSON v2
+
+   Three fixes:
+     1. FULLSCREEN — real Fullscreen API, with a maximise fallback for when
+        the page is framed and the API is blocked. F key, Esc, both work.
+     2. NOTES ACTUALLY WORK — add, edit, delete, pin-to-timestamp. Pinned
+        notes appear as markers on the scrubber and seek the video.
+     3. SURFACE VARIATION — every block used the same white card. Now there
+        are five surfaces and each one MEANS something:
+
+          PAPER   white card ....... reference and lists
+          TINTED  subject wash ..... content owned by a subject
+          DEEP    violet immersive . the player and the practice run
+          STICKY  warm paper ....... the student's own handwriting
+          BAND    full-width bar ... transitions, "what's next"
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ══════ BREADCRUMB ══════ */
+.crumb{display:flex;align-items:center;gap:16px;padding:14px 22px;background:var(--card);
+  border-bottom:1px solid var(--line);flex-wrap:wrap;position:sticky;top:66px;z-index:36}
+.back{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:11px;
+  font-size:12.5px;font-weight:700;color:var(--ink2);transition:.18s var(--ez)}
+.back:hover{background:var(--v50);color:var(--v600)}
+.cDiv{width:1px;height:32px;background:var(--line)}
+.cEye{font-size:11px;color:var(--ink3);font-weight:600}
+.cT{font-size:17.5px;letter-spacing:-.032em;margin-top:2px}
+.cS{font-size:11.5px;color:var(--ink3);margin-top:3px}
+.cR{display:flex;align-items:center;gap:11px;margin-left:auto;flex-wrap:wrap}
+.ring{position:relative;width:46px;height:46px;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ringN{font-family:'Chivo Mono',monospace;font-size:12px;font-weight:700;color:var(--v600)}
+.xpChip{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:12px;
+  background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400;font-size:12.5px;font-weight:800;
+  box-shadow:0 6px 16px -5px rgba(255,176,32,.6)}
+@media(max-width:820px){.cDiv{display:none}.cR{width:100%;margin-left:0}}
+
+.stage{display:grid;grid-template-columns:284px 1fr 322px;gap:18px;padding:20px 22px 44px;
+  max-width:1580px;width:100%;margin:0 auto;align-items:start}
+@media(max-width:1340px){.stage{grid-template-columns:266px 1fr}.notes{grid-column:1/-1}}
+@media(max-width:900px){.stage{grid-template-columns:1fr;padding:16px}}
+
+/* ── SURFACE 1 · PAPER ── */
+.paper{background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:var(--sh2)}
+.cH{display:flex;align-items:center;gap:11px;padding:16px 17px 0}
+.cHI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;flex-shrink:0}
+.cH h2{font-size:14.5px}
+.sub{font-size:11px;color:var(--ink3);margin-top:2px;font-weight:400}
+.cAct{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--v600);padding:6px 10px;
+  border-radius:9px;transition:.18s var(--ez)}
+.cAct:hover{background:var(--v50)}
+
+/* ══════ CHAPTER QUEST TRACK ══════ */
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:150px}
+@media(max-width:900px){.side{position:static}}
+.track{padding:14px 17px 17px;position:relative}
+.tp{position:relative;display:flex;gap:13px;padding:10px 0;text-align:left;width:100%;transition:.2s var(--ez)}
+.tp:not(:last-child)::before{content:'';position:absolute;left:17px;top:44px;bottom:-4px;width:2.5px;
+  border-radius:2px;background:var(--track)}
+.tp.done:not(:last-child)::before,.tp.now:not(:last-child)::before{background:var(--v400)}
+.tpN{position:relative;width:36px;height:36px;flex-shrink:0;border-radius:13px;display:grid;
+  place-items:center;font-size:14px;font-weight:800;background:var(--line2);color:var(--ink4);
+  border:2px solid transparent;transition:.26s var(--spring);z-index:2;font-family:'Chivo Mono',monospace}
+.tp:hover .tpN{transform:scale(1.09)}
+.tp.done .tpN{background:var(--ok);color:#fff}
+.tp.now .tpN{background:linear-gradient(140deg,var(--v400),var(--v600));color:#fff;
+  box-shadow:0 0 0 5px rgba(109,40,245,.16),0 8px 18px -5px rgba(91,33,232,.6);
+  animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.tp.next .tpN{background:var(--v100);color:var(--v600);border-color:var(--v300);border-style:dashed}
+.tpB{flex:1;min-width:0;padding-top:1px}
+.tpT{font-size:13px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.tp.done .tpT{color:var(--ink2)}
+.tp.now .tpT{color:var(--v600)}
+.tpM{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:10.5px;color:var(--ink3)}
+.tpXP{font-family:'Chivo Mono',monospace;font-weight:700;color:var(--goldD)}
+.tpBar{height:4px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:8px}
+.tpBar i{display:block;height:100%;width:0;border-radius:999px;background:var(--v500);transition:width .4s var(--ez)}
+.boss{position:relative;display:flex;gap:13px;padding:14px;margin-top:6px;border-radius:16px;
+  overflow:hidden;color:#fff;background:linear-gradient(140deg,#4C1D95,#7C3AED);
+  box-shadow:0 12px 26px -10px rgba(76,29,149,.7);text-align:left;width:100%;transition:.24s var(--spring)}
+.boss.lock{filter:grayscale(.55);opacity:.8}
+.boss:not(.lock):hover{transform:translateY(-3px);box-shadow:0 18px 34px -10px rgba(76,29,149,.8)}
+.boss::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(160px 90px at 90% -10%,rgba(255,217,138,.34),transparent 68%)}
+.bossI{position:relative;width:38px;height:38px;border-radius:13px;display:grid;place-items:center;
+  font-size:19px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.25);flex-shrink:0}
+.bossT{position:relative;font-size:13px;font-weight:800;letter-spacing:-.02em}
+.bossS{position:relative;font-size:10.5px;color:rgba(255,255,255,.75);margin-top:3px;line-height:1.4}
+.bossB{position:relative;height:5px;border-radius:999px;background:rgba(0,0,0,.3);overflow:hidden;margin-top:9px}
+.bossB i{display:block;height:100%;width:0;border-radius:999px;background:#FFD98A;transition:width 1.2s var(--ez)}
+
+/* ── SURFACE 2 · TINTED — belongs to a subject, so it wears the subject ── */
+.tint{border-radius:19px;padding:17px;border:1px solid var(--tintB);
+  background:linear-gradient(158deg,var(--tintA),var(--card) 78%)}
+.tintH{display:flex;align-items:center;gap:11px;margin-bottom:13px}
+.tintI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;
+  background:var(--card);color:var(--tintC);border:1px solid var(--tintB);flex-shrink:0}
+.tintH h2{font-size:14.5px}
+.statR{display:flex;align-items:center;gap:11px}
+.statI{font-size:22px}
+.statN{font-family:'Chivo Mono',monospace;font-size:19px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.statN small{font-size:12px;color:var(--ink3)}
+.statL{font-size:10.5px;color:var(--ink3);margin-top:4px;font-weight:600}
+.statB{height:6px;border-radius:999px;background:var(--track);overflow:hidden;margin-top:12px}
+.statB i{display:block;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,var(--v500),var(--ok));transition:width 1.2s var(--ez)}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ── SURFACE 3 · DEEP — the player
+   ══════════════════════════════════════════════════════════════════════════ */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.player{position:relative;border-radius:22px;overflow:hidden;
+  background:linear-gradient(155deg,#241059,#3B1E8F 46%,#1E0B4A);
+  box-shadow:0 22px 50px -20px rgba(30,11,74,.75)}
+.player::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(600px 300px at 82% -18%,rgba(139,92,248,.5),transparent 64%),
+             radial-gradient(420px 240px at 6% 116%,rgba(255,176,32,.16),transparent 64%)}
+.player::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.14;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* maximise fallback — used when the Fullscreen API is unavailable in a frame */
+.player.max{position:fixed;inset:0;z-index:200;border-radius:0;display:flex;flex-direction:column}
+.player.max .pStage{flex:1;aspect-ratio:auto}
+.player:fullscreen{border-radius:0;display:flex;flex-direction:column}
+.player:fullscreen .pStage{flex:1;aspect-ratio:auto}
+.player:-webkit-full-screen{border-radius:0}
+.pStage{position:relative;z-index:2;aspect-ratio:16/9;min-height:280px;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center}
+@media(max-width:640px){.pStage{aspect-ratio:auto;min-height:230px;padding:20px}}
+.pTop{position:absolute;top:18px;left:20px;right:20px;display:flex;align-items:center;gap:10px}
+.pChip{padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.32);
+  border:1px solid rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:700;backdrop-filter:blur(6px)}
+.pChip.gold{background:rgba(255,176,32,.22);border-color:rgba(255,176,32,.45);color:#FFE9A8}
+.pCount{margin-left:auto;font-family:'Chivo Mono',monospace;font-size:11.5px;
+  color:rgba(255,255,255,.7);font-weight:700}
+.pPlay{width:88px;height:88px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.34);color:#fff;
+  backdrop-filter:blur(8px);transition:.26s var(--spring);cursor:pointer}
+.pPlay:hover{transform:scale(1.09);background:rgba(255,255,255,.26)}
+.pPlay.playing{opacity:0;pointer-events:none;transform:scale(.7)}
+.pStage:hover .pPlay.playing{opacity:1;pointer-events:auto;transform:scale(1)}
+.pH1{font-family:'Bricolage Grotesque',sans-serif;font-size:30px;font-weight:800;color:#fff;
+  letter-spacing:-.042em;margin-top:22px;line-height:1.1}
+@media(max-width:640px){.pH1{font-size:22px}.pPlay{width:66px;height:66px}}
+.pSub{font-size:13px;color:rgba(255,255,255,.72);margin-top:11px;max-width:46ch;line-height:1.55}
+.pCtl{position:relative;z-index:3;padding:14px 18px 16px;background:rgba(0,0,0,.36);
+  backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.1)}
+.scrub{position:relative;height:26px;display:flex;align-items:center;cursor:pointer}
+.scrubT{position:absolute;left:0;right:0;height:6px;border-radius:999px;background:rgba(255,255,255,.2)}
+.scrubF{position:absolute;left:0;height:6px;border-radius:999px;width:0;
+  background:linear-gradient(90deg,var(--v300),#FFD98A);transition:width .25s linear}
+.scrubK{position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;left:0;
+  transform:translateX(-50%);box-shadow:0 2px 8px rgba(0,0,0,.5);transition:left .25s linear}
+.mk{position:absolute;top:6px;width:2.5px;height:10px;border-radius:2px;background:rgba(255,255,255,.5)}
+/* a pinned note shows up on the timeline as a little gold flag */
+.mkNote{position:absolute;top:2px;width:14px;height:14px;transform:translateX(-50%);
+  display:grid;place-items:center;font-size:9px;border-radius:5px;
+  background:var(--gold);color:#3A2400;cursor:pointer;transition:.2s var(--spring);z-index:3}
+.mkNote:hover{transform:translateX(-50%) scale(1.28)}
+.mkLab{position:absolute;bottom:28px;transform:translateX(-50%);white-space:nowrap;padding:4px 9px;
+  border-radius:8px;background:#1A1235;color:#fff;font-size:10.5px;font-weight:700;opacity:0;
+  pointer-events:none;transition:opacity .18s;z-index:4}
+.scrub:hover .mkLab.near{opacity:1}
+.pRow{display:flex;align-items:center;gap:9px;margin-top:10px;flex-wrap:wrap}
+.pBtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;
+  background:rgba(255,255,255,.1);transition:.18s var(--ez);flex-shrink:0}
+.pBtn:hover{background:rgba(255,255,255,.26)}
+.pBtn.wide{width:auto;padding:0 13px;gap:7px;display:inline-flex;align-items:center;
+  font-size:12px;font-weight:700}
+.pTime{font-family:'Chivo Mono',monospace;font-size:12px;color:rgba(255,255,255,.8);font-weight:700}
+.pSpd{display:flex;gap:2px;background:rgba(0,0,0,.3);border-radius:9px;padding:3px}
+.pSpd button{padding:5px 9px;border-radius:7px;font-family:'Chivo Mono',monospace;font-size:11px;
+  font-weight:700;color:rgba(255,255,255,.6);transition:.16s var(--ez)}
+.pSpd button:hover{color:#fff}
+.pSpd button.on{background:rgba(255,255,255,.22);color:#fff}
+.pGap{flex:1;min-width:6px}
+@media(max-width:720px){.pSpd{order:9}.pGap{display:none}}
+
+/* completion moment */
+.doneCard{position:relative;z-index:3;display:none;padding:26px;text-align:center;color:#fff}
+.doneCard.on{display:block;animation:popIn .55s var(--spring)}
+@keyframes popIn{0%{opacity:0;transform:scale(.9)}60%{transform:scale(1.02)}}
+.doneM{font-size:52px;line-height:1;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+.doneT{font-family:'Bricolage Grotesque',sans-serif;font-size:25px;font-weight:800;
+  letter-spacing:-.038em;margin-top:12px}
+.doneS{font-size:13px;color:rgba(255,255,255,.78);margin-top:8px;max-width:42ch;
+  margin-inline:auto;line-height:1.55}
+.doneG{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.doneP{padding:12px 18px;border-radius:14px;background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.2);min-width:96px}
+.donePN{font-family:'Chivo Mono',monospace;font-size:21px;font-weight:700;letter-spacing:-.045em;line-height:1}
+.donePL{font-size:10px;color:rgba(255,255,255,.68);margin-top:5px;font-weight:600}
+.doneA{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KEY POINTS — a chalkboard, not another white card.
+   Formulas belong on a dark writing surface; that's where a student has
+   always seen them.
+   ══════════════════════════════════════════════════════════════════════════ */
+.board{position:relative;border-radius:19px;overflow:hidden;padding:20px;
+  background:linear-gradient(160deg,#12321F,#0B2417);border:1px solid #1E4A31}
+.board::after{content:'';position:absolute;inset:0;pointer-events:none;opacity:.3;
+  background:radial-gradient(500px 240px at 20% -20%,rgba(255,255,255,.14),transparent 62%)}
+.boardH{position:relative;display:flex;align-items:center;gap:11px;margin-bottom:16px}
+.boardI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.boardH h2{font-size:14.5px;color:#EAF7EF}
+.boardH .sub{color:#7FB79A}
+.keyG{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:11px}
+.key{padding:15px;border-radius:15px;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);transition:.22s var(--ez)}
+.key:hover{transform:translateY(-4px);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.keyF{font-family:'Chivo Mono',monospace;font-size:17px;font-weight:700;color:#FFE9A8;letter-spacing:-.02em}
+.keyL{font-size:11px;color:#9FCCB4;margin-top:7px;line-height:1.5}
+.keyNote{position:relative;display:flex;gap:11px;margin-top:16px;padding:13px 15px;border-radius:14px;
+  background:rgba(0,0,0,.3);border-left:3px solid #FFD98A}
+.keyNoteS{font-size:12px;color:#C9E6D6;line-height:1.6}
+.keyNoteS b{color:#FFE9A8;font-weight:800}
+
+/* beats — a timeline rail, not rows in a table */
+.beats{position:relative;margin-top:18px;padding-left:8px}
+.beats::before{content:'';position:absolute;left:52px;top:12px;bottom:12px;width:2px;
+  border-radius:2px;background:var(--line)}
+.beat{position:relative;display:flex;gap:16px;align-items:flex-start;padding:11px 11px 11px 0;
+  text-align:left;width:100%;transition:.18s var(--ez);border-radius:12px}
+.beat:hover{background:var(--v50)}
+.beatT{font-family:'Chivo Mono',monospace;font-size:11px;font-weight:700;color:var(--v600);
+  width:36px;flex-shrink:0;padding-top:3px;text-align:right}
+.beatD{position:relative;width:12px;height:12px;flex-shrink:0;border-radius:50%;margin-top:4px;
+  background:var(--card);border:2.5px solid var(--v300);z-index:2;transition:.22s var(--spring)}
+.beat:hover .beatD{background:var(--v500);border-color:var(--v500);transform:scale(1.25)}
+.beatN{font-size:12.5px;font-weight:700;letter-spacing:-.014em}
+.beatS{font-size:11.5px;color:var(--ink3);margin-top:2px;line-height:1.45}
+
+/* transcript — reading column, quieter than the rest */
+.trBox{padding:14px 18px 18px}
+.tr{display:flex;gap:14px;padding:12px;border-radius:13px;text-align:left;width:100%;
+  transition:.18s var(--ez);border-left:2.5px solid transparent}
+.tr:hover{background:var(--v50)}
+.tr.on{background:var(--v50);border-left-color:var(--v500)}
+.trT{font-family:'Chivo Mono',monospace;font-size:11px;font-weight:700;color:var(--v600);
+  flex-shrink:0;width:40px;padding-top:2px}
+.trX{font-size:13px;color:var(--ink2);line-height:1.7}
+.tr.on .trX{color:var(--ink)}
+
+/* ══════ PRACTICE — DEEP, so it feels like leaving the page to focus ══════ */
+.deep{position:relative;border-radius:19px;overflow:hidden;color:#fff;
+  background:linear-gradient(122deg,var(--v800),var(--v600) 60%,#7E22CE);
+  box-shadow:0 20px 44px -18px rgba(46,16,101,.7)}
+.deep::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(360px 190px at 92% -22%,rgba(255,217,138,.32),transparent 66%)}
+.deepIn{position:relative;z-index:2;padding:22px}
+.prIntro{text-align:center;padding:12px 0 6px}
+.prI{font-size:42px}
+.prT{font-family:'Bricolage Grotesque',sans-serif;font-size:20px;font-weight:800;margin-top:11px;
+  letter-spacing:-.03em}
+.prS{font-size:12.5px;color:rgba(255,255,255,.76);margin-top:8px;max-width:44ch;
+  margin-inline:auto;line-height:1.6}
+.prHd{display:flex;align-items:center;gap:11px;margin-bottom:14px;flex-wrap:wrap}
+.prCt{font-family:'Chivo Mono',monospace;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.7)}
+.prCt b{color:#fff}
+.prDots{margin-left:auto;display:flex;gap:5px}
+.prD{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.24);transition:.3s var(--spring)}
+.prD.ok{background:#4ADE80;box-shadow:0 0 10px rgba(74,222,128,.7)}
+.prD.no{background:#FB7185}
+.prQ{font-family:'Bricolage Grotesque',sans-serif;font-size:19px;font-weight:700;line-height:1.35;
+  letter-spacing:-.026em}
+.prOpts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+@media(max-width:620px){.prOpts{grid-template-columns:1fr}}
+.prO{display:flex;align-items:center;gap:11px;padding:13px 14px;border-radius:13px;text-align:left;
+  background:rgba(0,0,0,.22);border:1.6px solid rgba(255,255,255,.16);color:#fff;font-size:13.5px;
+  font-weight:600;transition:.18s var(--ez)}
+.prO:hover:not(:disabled){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);transform:translateY(-2px)}
+.prO:disabled{cursor:default}
+.prK{width:25px;height:25px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
+  background:rgba(255,255,255,.18);font-family:'Chivo Mono',monospace;font-size:11.5px;font-weight:700}
+.prO.right{background:rgba(74,222,128,.24);border-color:#4ADE80}
+.prO.right .prK{background:#4ADE80;color:#14532D}
+.prO.wrong{background:rgba(251,113,133,.22);border-color:#FB7185;animation:shk .4s}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(6px)}}
+.prO.dim{opacity:.4}
+.prWhy{margin-top:15px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.28);
+  border-left:3px solid #FFD98A;font-size:12.5px;color:rgba(255,255,255,.9);line-height:1.6;display:none}
+.prWhy.on{display:block;animation:fade .32s var(--ez)}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.prWhy b{color:#FFE9A8;font-weight:800}
+.prF{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap}
+.prNext{margin-left:auto;padding:11px 22px;border-radius:11px;background:#fff;color:var(--v700);
+  font-size:13px;font-weight:800;transition:.2s var(--spring)}
+.prNext:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,0,0,.35)}
+.prNext:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.prRes{text-align:center;padding:16px 0 6px}
+.prResN{font-family:'Bricolage Grotesque',sans-serif;font-size:50px;font-weight:800;
+  letter-spacing:-.05em;line-height:1;color:#FFE9A8}
+
+/* ══════ TABS ══════ */
+.ptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{display:flex;align-items:center;gap:8px;padding:11px 16px;border-radius:12px;font-size:13px;
+  font-weight:700;color:var(--ink3);white-space:nowrap;transition:.2s var(--ez);
+  background:var(--card);border:1px solid var(--line)}
+.ptab svg{width:15px;height:15px}
+.ptab:hover{color:var(--v600);border-color:var(--v200)}
+.ptab.on{background:linear-gradient(120deg,var(--v600),var(--v500));color:#fff;border-color:transparent;
+  box-shadow:0 8px 20px -8px rgba(91,33,232,.6)}
+.ptab .cnt{font-family:'Chivo Mono',monospace;font-size:10px;font-weight:700;padding:2px 6px;
+  border-radius:999px;background:var(--v100);color:var(--v600)}
+.ptab.on .cnt{background:rgba(255,255,255,.24);color:#fff}
+.ppane{display:none}
+.ppane.on{display:block;animation:fade .34s var(--ez)}
+
+/* ══════ BAND — full width, no card. For "what's next". ══════ */
+.band{position:relative;display:flex;align-items:center;gap:15px;padding:18px 22px;border-radius:19px;
+  overflow:hidden;flex-wrap:wrap;color:#fff;
+  background:linear-gradient(100deg,#1E0B4A,#4C1D95 52%,#6D28F5)}
+.band::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(320px 160px at 92% -30%,rgba(255,217,138,.28),transparent 68%)}
+.bandI{position:relative;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
+  font-size:20px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);flex-shrink:0}
+.bandE{position:relative;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(255,255,255,.7)}
+.bandT{position:relative;font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:800;
+  letter-spacing:-.03em;margin-top:3px}
+.bandS{position:relative;font-size:11.5px;color:rgba(255,255,255,.72);margin-top:3px}
+.bandA{position:relative;margin-left:auto;display:flex;gap:9px;flex-wrap:wrap}
+@media(max-width:760px){.bandA{margin-left:0;width:100%}}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:12px;
+  font-size:13px;font-weight:800;transition:.22s var(--spring)}
+.btn.pri{background:linear-gradient(120deg,var(--v600),var(--v500));color:#fff;box-shadow:var(--shV)}
+.btn.pri:hover{transform:translateY(-3px);box-shadow:0 20px 38px -12px rgba(109,40,245,.7)}
+.btn.gold{background:linear-gradient(135deg,#FFE9A8,var(--gold));color:#3A2400}
+.btn.gold:hover{transform:translateY(-3px);box-shadow:0 14px 28px -8px rgba(255,176,32,.6)}
+.btn.sec{background:var(--v50);color:var(--v600);border:1.5px solid var(--v200)}
+.btn.sec:hover{background:var(--v100)}
+.btn.light{background:#fff;color:var(--v700)}
+.btn.light:hover{transform:translateY(-3px);box-shadow:0 14px 28px -10px rgba(0,0,0,.45)}
+.btn.ghost{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);color:#fff}
+.btn.ghost:hover{background:rgba(255,255,255,.26)}
+.btn.danger{background:var(--badL);color:var(--bad);border:1.5px solid transparent}
+.btn.danger:hover{background:var(--bad);color:#fff}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ── SURFACE 4 · STICKY — the student's own handwriting.
+   Warm paper, ruled lines, a torn top edge and a half-degree tilt. These
+   are the only things on the page the student wrote, so they look like it.
+   ══════════════════════════════════════════════════════════════════════════ */
+.notes{display:flex;flex-direction:column;gap:14px;position:sticky;top:150px}
+@media(max-width:1340px){.notes{position:static}}
+.nHead{display:flex;align-items:center;gap:11px;padding:2px 4px 0}
+.nHI{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:16px;
+  background:var(--goldL);flex-shrink:0}
+.nHead h2{font-size:15px}
+.nCount{margin-left:auto;font-family:'Chivo Mono',monospace;font-size:11px;font-weight:700;
+  color:var(--ink3);padding:4px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line)}
+.nSeg{display:flex;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:3px}
+.nSeg button{flex:1;padding:7px 8px;border-radius:8px;font-size:11.5px;font-weight:700;
+  color:var(--ink3);transition:.18s var(--ez)}
+.nSeg button:hover{color:var(--v600)}
+.nSeg button.on{background:var(--v600);color:#fff}
+.nList{display:flex;flex-direction:column;gap:13px}
+.note{position:relative;padding:16px 16px 13px;border-radius:4px 14px 4px 14px;
+  background:var(--paperBg);border:1px solid var(--paperLn);
+  box-shadow:0 2px 4px rgba(26,18,53,.06),0 12px 24px -14px rgba(26,18,53,.3);
+  transition:.26s var(--spring)}
+.note:nth-child(odd){transform:rotate(-.5deg)}
+.note:nth-child(even){transform:rotate(.4deg)}
+.note:hover{transform:rotate(0) translateY(-4px);
+  box-shadow:0 6px 12px rgba(26,18,53,.08),0 22px 40px -18px rgba(26,18,53,.45)}
+/* the coloured spine says which subject it belongs to */
+.note::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;
+  border-radius:0 4px 4px 0;background:var(--nc)}
+.nHd{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding-left:8px}
+.nKind{font-size:9px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--ink4)}
+.nSub{padding:2px 8px;border-radius:999px;font-size:9.5px;font-weight:800;background:var(--ncl);color:var(--nc)}
+.nPin{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-family:'Chivo Mono',monospace;
+  font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--goldL);
+  color:var(--goldD);transition:.18s var(--ez)}
+.nPin:hover{background:var(--gold);color:#3A2400}
+.nT{font-size:14px;font-weight:800;letter-spacing:-.022em;margin-top:9px;padding-left:8px}
+/* ruled lines, like actual paper */
+.nBody{margin-top:9px;padding:6px 0 6px 8px;font-family:'Chivo Mono',monospace;font-size:12px;
+  color:var(--ink2);line-height:24px;white-space:pre-line;
+  background-image:repeating-linear-gradient(transparent 0 23px,var(--paperLn) 23px 24px);
+  background-position:0 1px}
+.nBody.plain{font-family:'Plus Jakarta Sans',sans-serif}
+.nFoot{display:flex;align-items:center;gap:6px;margin-top:11px;padding-left:8px}
+.nAct{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--ink3);
+  padding:5px 9px;border-radius:8px;transition:.18s var(--ez)}
+.nAct:hover{background:var(--v100);color:var(--v600)}
+.nAct.del:hover{background:var(--badL);color:var(--bad)}
+.nDate{margin-left:auto;font-family:'Chivo Mono',monospace;font-size:9.5px;color:var(--ink4)}
+.nEmpty{padding:26px 18px;text-align:center;border-radius:16px;border:1.5px dashed var(--line);
+  color:var(--ink3);font-size:12.5px;line-height:1.6}
+.nAdd{width:100%;padding:13px;border-radius:14px;border:1.5px dashed var(--v300);color:var(--v600);
+  font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;
+  transition:.2s var(--ez);background:var(--card)}
+.nAdd:hover{background:var(--v50);border-style:solid;transform:translateY(-2px)}
+:root{--paperBg:#FFFDF6;--paperLn:#EFE7D6}
+
+/* ══════ NOTE EDITOR ══════ */
+.ov{position:fixed;inset:0;z-index:210;display:none;place-items:center;padding:20px;
+  background:rgba(10,5,26,.8);backdrop-filter:blur(12px)}
+.ov.on{display:grid}
+.ov.on .ovIn{animation:ovIn .42s var(--spring)}
+@keyframes ovIn{from{opacity:0;transform:translateY(20px) scale(.96)}}
+.ovIn{width:100%;max-width:520px;border-radius:22px;overflow:hidden;background:var(--card);
+  box-shadow:0 40px 90px -22px rgba(0,0,0,.7);max-height:calc(100vh - 40px);
+  display:flex;flex-direction:column}
+.edH{display:flex;align-items:center;gap:11px;padding:18px 20px;
+  background:linear-gradient(110deg,var(--v700),var(--v500));color:#fff;flex-shrink:0}
+.edH h2{font-size:16px}
+.edH .sub{color:rgba(255,255,255,.72)}
+.edX{margin-left:auto;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.16);color:#fff;transition:.18s var(--ez)}
+.edX:hover{background:rgba(255,255,255,.32)}
+.edB{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:17px}
+.fld label{display:block;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--ink3);margin-bottom:9px}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:11px;font-size:12.5px;font-weight:700;
+  border:1.5px solid var(--line);background:var(--cardAlt);color:var(--ink2);transition:.18s var(--ez)}
+.chip:hover{border-color:var(--v300);color:var(--v600)}
+.chip.on{background:var(--v600);border-color:var(--v600);color:#fff}
+.chip.sub.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.inp,.ta{width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--cardAlt);font-size:13.5px;outline:none;transition:.18s var(--ez)}
+.inp:focus,.ta:focus{border-color:var(--v500);background:var(--card);
+  box-shadow:0 0 0 4px rgba(109,40,245,.1)}
+.ta{min-height:118px;resize:vertical;font-family:'Chivo Mono',monospace;font-size:12.5px;line-height:1.8}
+.hint{font-size:11px;color:var(--ink3);margin-top:7px}
+.pinRow{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:13px;
+  background:var(--goldL);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
+.pinT{font-size:12.5px;font-weight:800}
+.pinS{font-size:11px;color:var(--ink3);margin-top:2px}
+.sw{margin-left:auto;width:46px;height:26px;border-radius:999px;background:var(--track);
+  position:relative;transition:.24s var(--ez);flex-shrink:0}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+  background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.25);transition:.24s var(--spring)}
+.sw.on{background:var(--gold)}
+.sw.on::after{left:23px}
+.edF{display:flex;gap:9px;padding:16px 20px;border-top:1px solid var(--line);flex-shrink:0;flex-wrap:wrap}
+.edF .btn{flex:1;justify-content:center;min-width:120px}
+
+/* ══════ FEEDBACK ══════ */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:220}
+.cft{position:fixed;width:8px;height:12px;border-radius:2px;opacity:0}
+@keyframes cfall{0%{opacity:1;transform:translate(0,0) rotate(0)}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.xpF{position:fixed;font-family:'Chivo Mono',monospace;font-size:17px;font-weight:700;color:#FFA318;
+  text-shadow:0 2px 12px rgba(255,176,32,.7);animation:fup 1.3s var(--ez) forwards;z-index:221}
+@keyframes fup{0%{opacity:0;transform:translateY(0) scale(.7)}
+  22%{opacity:1;transform:translateY(-18px) scale(1.15)}100%{opacity:0;transform:translateY(-62px) scale(1)}}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,150%);z-index:225;
+  display:flex;align-items:center;gap:11px;padding:13px 18px;border-radius:16px;background:#1A1235;
+  color:#fff;box-shadow:0 18px 44px -12px rgba(0,0,0,.6);transition:transform .42s var(--spring);
+  max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.ti{font-size:19px}
+.toast b{display:block;font-size:13px;font-weight:700}
+.toast span{font-size:11.5px;color:#B7B2C7}
+
+/* ══════ ICON RAIL — full labels only on Dashboard; hover expands overlay ══════ */
+.sb.sb-rail{
+  width:72px;padding:18px 10px 15px;overflow:hidden;z-index:45;
+  transition:width .28s var(--ez),padding .28s var(--ez),margin .28s var(--ez),box-shadow .28s var(--ez);
+}
+.sb.sb-rail .brand{justify-content:center;padding:2px 0 18px;gap:0}
+.sb.sb-rail .bn,
+.sb.sb-rail .novaT,.sb.sb-rail .novaS,.sb.sb-rail .novaX,.sb.sb-rail .novaB,
+.sb.sb-rail .proS,.sb.sb-rail .proB,
+.sb.sb-rail .rLvT,.sb.sb-rail .rLvS{display:none!important}
+.sb.sb-rail .rLv{justify-content:center;padding:10px;gap:0}
+.sb.sb-rail .ni{
+  justify-content:center;padding:11px;gap:0;font-size:0;letter-spacing:0;
+  position:relative;overflow:visible
+}
+.sb.sb-rail .ni svg{width:18px;height:18px;margin:0 auto}
+.sb.sb-rail .ni .nb{
+  position:absolute;top:2px;right:2px;margin:0;font-size:9px;min-width:16px;height:16px;padding:0 4px
+}
+.sb.sb-rail .ni.on::before{left:0;top:8px;bottom:8px}
+.sb.sb-rail .novaCard,.sb.sb-rail .pro{padding:10px;align-items:center}
+.sb.sb-rail .novaTop{justify-content:center}
+.sb.sb-rail .proT{
+  justify-content:center;overflow:hidden;white-space:nowrap;max-width:28px;margin:0 auto;
+  font-size:16px;line-height:1.2
+}
+.sb.sb-rail:hover,.sb.sb-rail:focus-within{
+  width:236px;padding:18px 13px 15px;margin-right:-164px;
+  box-shadow:var(--sh3,0 12px 26px -8px rgba(26,18,53,.14),0 32px 60px -30px rgba(46,16,101,.42));
+  overflow:visible
+}
+.sb.sb-rail:hover .brand,.sb.sb-rail:focus-within .brand{
+  justify-content:flex-start;padding:2px 7px 20px;gap:9px
+}
+.sb.sb-rail:hover .bn,.sb.sb-rail:focus-within .bn{display:inline!important}
+.sb.sb-rail:hover .novaT,.sb.sb-rail:focus-within .novaT,
+.sb.sb-rail:hover .novaS,.sb.sb-rail:focus-within .novaS{display:block!important}
+.sb.sb-rail:hover .novaX,.sb.sb-rail:focus-within .novaX{display:block!important}
+.sb.sb-rail:hover .novaB,.sb.sb-rail:focus-within .novaB{display:block!important}
+.sb.sb-rail:hover .proS,.sb.sb-rail:focus-within .proS{display:block!important}
+.sb.sb-rail:hover .proB,.sb.sb-rail:focus-within .proB{display:block!important}
+.sb.sb-rail:hover .rLvT,.sb.sb-rail:focus-within .rLvT,
+.sb.sb-rail:hover .rLvS,.sb.sb-rail:focus-within .rLvS{display:inline!important}
+.sb.sb-rail:hover .rLv,.sb.sb-rail:focus-within .rLv{justify-content:flex-start;padding:11px;gap:11px}
+.sb.sb-rail:hover .ni,.sb.sb-rail:focus-within .ni{
+  justify-content:flex-start;padding:9px 11px;gap:11px;font-size:13.5px
+}
+.sb.sb-rail:hover .ni svg,.sb.sb-rail:focus-within .ni svg{margin:0}
+.sb.sb-rail:hover .ni .nb,.sb.sb-rail:focus-within .ni .nb{
+  position:static;margin-left:auto;min-width:19px;height:19px;padding:0 6px;font-size:10px
+}
+.sb.sb-rail:hover .ni.on::before,.sb.sb-rail:focus-within .ni.on::before{left:-13px;top:9px;bottom:9px}
+.sb.sb-rail:hover .novaCard,.sb.sb-rail:focus-within .novaCard,
+.sb.sb-rail:hover .pro,.sb.sb-rail:focus-within .pro{padding:12px 14px;align-items:stretch}
+.sb.sb-rail:hover .novaTop,.sb.sb-rail:focus-within .novaTop{justify-content:flex-start}
+.sb.sb-rail:hover .proT,.sb.sb-rail:focus-within .proT{
+  max-width:none;overflow:visible;font-size:13.5px;margin:0;justify-content:flex-start
+}
+@media(max-width:1000px){
+  .sb.sb-rail{
+    width:236px;padding:18px 13px 15px;margin-right:0;overflow:visible;box-shadow:none
+  }
+  .sb.sb-rail .brand{justify-content:flex-start;padding:2px 7px 20px;gap:9px}
+  .sb.sb-rail .bn,
+  .sb.sb-rail .novaT,.sb.sb-rail .novaS,.sb.sb-rail .novaX,.sb.sb-rail .novaB,
+  .sb.sb-rail .proS,.sb.sb-rail .proB,
+  .sb.sb-rail .rLvT,.sb.sb-rail .rLvS{display:revert!important}
+  .sb.sb-rail .rLv{justify-content:flex-start;padding:11px;gap:11px}
+  .sb.sb-rail .ni{
+    justify-content:flex-start;padding:9px 11px;gap:11px;font-size:13.5px
+  }
+  .sb.sb-rail .ni svg{margin:0}
+  .sb.sb-rail .ni .nb{
+    position:static;margin-left:auto;min-width:19px;height:19px;padding:0 6px;font-size:10px
+  }
+  .sb.sb-rail .ni.on::before{left:-13px;top:9px;bottom:9px}
+  .sb.sb-rail .novaCard,.sb.sb-rail .pro{padding:12px 14px;align-items:stretch}
+  .sb.sb-rail .novaTop{justify-content:flex-start}
+  .sb.sb-rail .proT{max-width:none;overflow:visible;font-size:13.5px;margin:0;justify-content:flex-start}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ══════ SIDEBAR ══════ -->
+  <aside class="sb sb-rail" id="sb">
+    <a class="brand" href="dashboard_v4.html">
+      <div class="bm"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg></div>
+      <span class="bn">lumora</span>
+    </a>
+
+    <nav class="nav">
+      <a class="ni" href="dashboard_v4.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="3" width="7.6" height="7.6" rx="2"/><rect x="3" y="13.4" width="7.6" height="7.6" rx="2"/><rect x="13.4" y="13.4" width="7.6" height="7.6" rx="2"/></svg>Dashboard</a>
+      <a class="ni on" href="lessons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.4A1.4 1.4 0 015.4 4H10a3 3 0 013 3v13a2.4 2.4 0 00-2.4-2.4H4z"/><path d="M20 5.4A1.4 1.4 0 0018.6 4H14a3 3 0 00-3 3v13a2.4 2.4 0 012.4-2.4H20z"/></svg>Subjects<span class="nb">2</span></a>
+      <a class="ni" href="tests.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2.4 2.4L16 8.6"/><rect x="3.6" y="4" width="16.8" height="17" rx="2.4"/><path d="M8.4 2.6v3M15.6 2.6v3"/></svg>Tests</a>
+      <a class="ni" href="analytics.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V11M10 19V5M16 19v-6M22 19H2"/></svg>Analytics</a>
+      <a class="ni" href="grandprix_v2.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.6 4h10.8v6a5.4 5.4 0 11-10.8 0z"/><path d="M17.4 5.4h2.8a2.4 2.4 0 010 4.8h-1.2M6.6 5.4H3.8a2.4 2.4 0 000 4.8H5M9.4 20.4h5.2M12 15.4v5"/></svg>Grand Prix<span class="nb hot">1</span></a>
+      <a class="ni" href="badges.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="9" r="5.4"/><path d="M8.4 13.4L7 21l5-2.6L17 21l-1.4-7.6"/></svg>Badges<span class="nb">3</span></a>
+
+      <div class="nd"></div>
+      <a class="ni" href="profile.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="7.6" r="4.2"/><path d="M4.4 20.4a7.6 7.6 0 0115.2 0"/></svg>Profile</a>
+      <a class="ni" href="settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.6 1.6 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.6 1.6 0 00-2.7 1.1v.3a2 2 0 11-4 0v-.2a1.6 1.6 0 00-2.8-1.1l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.6 1.6 0 003.6 15a2 2 0 01-1.8-2 2 2 0 012-2 1.6 1.6 0 001.1-2.7l-.1-.1a2 2 0 112.8-2.8l.1.1A1.6 1.6 0 0011 4.6a2 2 0 014 0 1.6 1.6 0 002.7 1.1l.1-.1a2 2 0 112.8 2.8l-.1.1a1.6 1.6 0 001.1 2.7 2 2 0 010 4z"/></svg>Settings</a>
+    </nav>
+
+    <div class="sbFoot">
+      <div class="rLv">
+        <span class="rLvRing">
+          <svg width="34" height="34" viewBox="0 0 34 34">
+            <circle cx="17" cy="17" r="14" fill="none" stroke="var(--track)" stroke-width="4"/>
+            <circle cx="17" cy="17" r="14" fill="none" stroke="var(--v500)" stroke-width="4" stroke-linecap="round"
+              stroke-dasharray="88" stroke-dashoffset="88" data-off="28.2" style="transition:stroke-dashoffset 1.4s var(--ez)"/>
+          </svg><span class="rLvN">12</span>
+        </span>
+        <span><span class="rLvT">Level 12</span><br><span class="rLvS">3,400 / 5,000</span></span>
+      </div>
+
+      <div class="pro">
+        <div class="proT">👑 Go Premium</div>
+        <p class="proS">Unlock every board PYQ, AI doubt solving, and your predicted-marks report.</p>
+        <button class="proB">Upgrade Now →</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="body">
+    <header class="top">
+      <button class="menuB" id="menuB" aria-label="Menu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <div class="srch">
+        <span class="si"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <input type="search" placeholder="Search topics, chapters, subjects…" aria-label="Search" />
+      </div>
+      <div class="tbR">
+        <div class="wal">
+          <button class="wI hs" title="Streak">🔥<b>27</b></button>
+          <div class="wSep hs"></div>
+          <button class="wI" title="XP">⚡<b id="xpN">0</b></button>
+          <div class="wSep"></div>
+          <button class="wI" title="Coins">🪙<b id="coN">0</b></button>
+        </div>
+        <button class="ib" aria-label="Help"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.4"/><path d="M9.4 9.4a2.7 2.7 0 015.2.9c0 1.8-2.6 2.7-2.6 2.7M12 17.2h.01"/></svg></button>
+        <button class="ib" aria-label="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="d"></span></button>
+        <button class="proChip">👑 PRO <span>· active</span></button>
+        <button class="avT">A</button>
+      </div>
+    </header>
+
+    <div class="crumb">
+      <a class="back" href="lessons.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>Back to subjects</a>
+      <span class="cDiv"></span>
+      <div>
+        <div class="cEye">Chapter 1 · Kinematics</div>
+        <h1 class="cT">Motion in a Straight Line</h1>
+        <div class="cS">Class 9 Physics · Topic 3 of 4</div>
+      </div>
+      <div class="cR">
+        <span class="xpChip">⚡ +40 XP for this topic</span>
+        <div class="ring">
+          <svg width="46" height="46" viewBox="0 0 46 46">
+            <circle cx="23" cy="23" r="19" fill="none" stroke="var(--track)" stroke-width="5"/>
+            <circle cx="23" cy="23" r="19" fill="none" stroke="var(--v500)" stroke-width="5" stroke-linecap="round"
+              stroke-dasharray="119.4" stroke-dashoffset="119.4" id="chRing" style="transition:stroke-dashoffset 1.5s var(--ez)"/>
+          </svg>
+          <span class="ringN" id="chPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <aside class="side">
+        <section class="paper">
+          <div class="cH"><div class="cHI" style="background:var(--phyL)">🗺️</div>
+            <div><h2>Chapter quest</h2><p class="sub">Kinematics · 4 topics</p></div></div>
+          <div class="track" id="track"></div>
+        </section>
+        <section class="tint" style="--tintA:var(--phyL);--tintB:var(--v200);--tintC:var(--phy)">
+          <div class="statR"><span class="statI">🎬</span>
+            <div><div class="statN" id="vidN">9<small>/10</small></div>
+              <div class="statL">Videos done in this chapter</div></div></div>
+          <div class="statB"><i data-w="90%"></i></div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <!-- ══════ PLAYER ══════ -->
+        <section class="player" id="player">
+          <div class="pStage" id="pStage">
+            <div class="pTop">
+              <span class="pChip">⚛️ Class 9 Physics</span>
+              <span class="pChip gold">⚡ +40 XP</span>
+              <span class="pCount">Topic 3 of 4</span>
+            </div>
+            <button class="pPlay" id="bigPlay" aria-label="Play">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.4v13.2l11-6.6z"/></svg>
+            </button>
+            <h2 class="pH1">Motion in a Straight Line</h2>
+            <p class="pSub">Displacement, velocity and the three equations of motion — then a
+              three-question check to make sure it stuck.</p>
+          </div>
+
+          <div class="doneCard" id="doneCard">
+            <div class="doneM">🎉</div>
+            <div class="doneT">Topic complete</div>
+            <p class="doneS">That's 3 of 4 in Kinematics. One more and the chapter boss unlocks.</p>
+            <div class="doneG">
+              <div class="doneP"><div class="donePN" style="color:#FFD98A">+40</div><div class="donePL">XP earned</div></div>
+              <div class="doneP"><div class="donePN">10<small style="font-size:12px">/10</small></div><div class="donePL">Videos done</div></div>
+              <div class="doneP"><div class="donePN" style="color:#FDBA74">27</div><div class="donePL">Day streak</div></div>
+            </div>
+            <div class="doneA">
+              <button class="btn light" id="doneNext">Next: Acceleration →</button>
+              <button class="btn ghost" id="donePractice">Do the practice check</button>
+            </div>
+          </div>
+
+          <div class="pCtl" id="pCtl">
+            <div class="scrub" id="scrub">
+              <span class="scrubT"></span><span class="scrubF" id="scrubF"></span>
+              <span class="scrubK" id="scrubK"></span><span id="marks"></span>
+            </div>
+            <div class="pRow">
+              <button class="pBtn" id="playBtn" aria-label="Play or pause">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" id="playIco"><path d="M8 5.4v13.2l11-6.6z"/></svg></button>
+              <button class="pBtn" id="backBtn" aria-label="Back 10 seconds" title="Back 10s">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.4 12a8.6 8.6 0 108.6-8.6"/><path d="M3.4 4v5h5"/></svg></button>
+              <span class="pTime"><span id="tNow">0:00</span> / 12:00</span>
+              <span class="pGap"></span>
+              <button class="pBtn wide" id="noteHere" title="Save a note at this timestamp">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Note here</button>
+              <div class="pSpd" id="spd">
+                <button data-s="1" class="on">1×</button><button data-s="1.25">1.25×</button>
+                <button data-s="1.5">1.5×</button><button data-s="2">2×</button>
+              </div>
+              <button class="pBtn" id="ccBtn" aria-label="Captions" title="Captions">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.6" y="5" width="18.8" height="14" rx="2.4"/><path d="M9.4 10.4a2.6 2.6 0 100 3.2M16 10.4a2.6 2.6 0 100 3.2"/></svg></button>
+              <button class="pBtn" id="fsBtn" aria-label="Fullscreen" title="Fullscreen (F)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" id="fsIco"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <div class="ptabs" id="ptabs">
+          <button class="ptab on" data-p="key"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.6l2.9 6.1 6.6.9-4.8 4.6 1.2 6.6L12 17.7 6.1 20.8l1.2-6.6L2.5 9.6l6.6-.9z"/></svg>Key points</button>
+          <button class="ptab" data-p="tr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5.4A1.4 1.4 0 015.4 4h13.2A1.4 1.4 0 0120 5.4v13.2A1.4 1.4 0 0118.6 20H5.4A1.4 1.4 0 014 18.6z"/><path d="M8.4 9h7.2M8.4 13h4.8"/></svg>Transcript</button>
+          <button class="ptab" data-p="pr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l2.4 2.4L16 8.6"/><rect x="3.6" y="4" width="16.8" height="17" rx="2.4"/><path d="M8.4 2.6v3M15.6 2.6v3"/></svg>Practice<span class="cnt">3</span></button>
+        </div>
+
+        <!-- KEY POINTS — chalkboard -->
+        <div class="ppane on" id="pp-key">
+          <section class="board">
+            <div class="boardH"><div class="boardI">✦</div>
+              <div><h2 style="color:#EAF7EF">Formulas from this topic</h2>
+                <p class="sub" style="color:#7FB79A">The three you will use in every numerical</p></div></div>
+            <div class="keyG" id="keyG"></div>
+            <div class="keyNote"><span style="font-size:16px">💡</span>
+              <p class="keyNoteS">In a board numerical, write the <b>given values</b> first, then the
+                <b>equation</b>, then substitute. Examiners award marks for each of those three steps
+                even if the final number is wrong.</p></div>
+          </section>
+          <section class="paper" style="margin-top:16px">
+            <div class="cH"><div class="cHI" style="background:var(--v100)">⏱</div>
+              <div><h2>What happens when</h2><p class="sub">Tap any beat to jump the video there</p></div></div>
+            <div class="beats" id="beats"></div>
+          </section>
+        </div>
+
+        <!-- TRANSCRIPT -->
+        <div class="ppane" id="pp-tr">
+          <section class="paper">
+            <div class="cH"><div class="cHI" style="background:var(--matL)">💬</div>
+              <div><h2>Transcript</h2><p class="sub">Tap a line to jump the video · English</p></div>
+              <button class="cAct" id="dlTr">Download</button></div>
+            <div class="trBox" id="trList"></div>
+          </section>
+        </div>
+
+        <!-- PRACTICE — deep -->
+        <div class="ppane" id="pp-pr">
+          <section class="deep">
+            <div class="deepIn">
+              <div id="prIntro" class="prIntro">
+                <div class="prI">🎯</div>
+                <div class="prT">Practice check</div>
+                <p class="prS">Three questions from this topic. Get two right and it counts as
+                  mastered — another 30 XP on top of the video.</p>
+                <button class="btn light" id="prStart" style="margin-top:20px">Start the check</button>
+              </div>
+              <div id="prPlay" style="display:none">
+                <div class="prHd"><span class="prCt">Question <b id="prI">1</b> of 3</span>
+                  <span class="prDots" id="prDots"></span></div>
+                <h3 class="prQ" id="prQ">—</h3>
+                <div class="prOpts" id="prOpts"></div>
+                <div class="prWhy" id="prWhy"></div>
+                <div class="prF"><span class="prCt"><b id="prRight">0</b> right · <b id="prXP">0</b> XP</span>
+                  <button class="prNext" id="prNext" disabled>Next</button></div>
+              </div>
+              <div id="prRes" style="display:none" class="prRes">
+                <div class="prResN" id="prResN">0/3</div>
+                <p class="prS" id="prResS" style="margin-top:11px">—</p>
+                <div style="display:flex;gap:9px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+                  <button class="btn light" id="prAgain">Try again</button>
+                  <button class="btn ghost" id="prNextTopic">Next topic →</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- BAND -->
+        <section class="band">
+          <div class="bandI">▶</div>
+          <div>
+            <div class="bandE">Up next in Kinematics</div>
+            <div class="bandT">Acceleration</div>
+            <div class="bandS">14 min · last topic before the chapter boss</div>
+          </div>
+          <div class="bandA">
+            <button class="btn light" id="contBtn">Continue learning →</button>
+            <button class="btn ghost" id="pracBtn">Start practice</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- ══════ NOTES — sticky ══════ -->
+      <aside class="notes">
+        <div class="nHead"><div class="nHI">📝</div>
+          <div><h2>My notes</h2><p class="sub">Yours, kept per chapter</p></div>
+          <span class="nCount" id="nCount">0</span></div>
+        <div class="nSeg" id="nSeg">
+          <button class="on" data-f="here">This lesson</button>
+          <button data-f="all">All notes</button>
+        </div>
+        <button class="nAdd" id="addNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          New note</button>
+        <div class="nList" id="nList"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ NOTE EDITOR ══════ -->
+<div class="ov" id="ed" role="dialog" aria-modal="true" aria-label="Note editor">
+  <div class="ovIn">
+    <div class="edH">
+      <div><h2 id="edTitle">New note</h2><p class="sub" id="edSub">Kinematics · Motion in a Straight Line</p></div>
+      <button class="edX" id="edX" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="edB">
+      <div class="fld"><label>Type</label><div class="chips" id="edKind"></div></div>
+      <div class="fld"><label>Subject</label><div class="chips" id="edSubj"></div></div>
+      <div class="fld"><label>Title</label>
+        <input class="inp" id="edT" placeholder="e.g. Equations of motion" maxlength="60" /></div>
+      <div class="fld"><label>Note</label>
+        <textarea class="ta" id="edB" placeholder="Write your formula or explanation…"></textarea>
+        <p class="hint">Line breaks are kept, so formulas stay on separate lines.</p></div>
+      <div class="pinRow">
+        <span style="font-size:18px">📌</span>
+        <div><div class="pinT">Pin to <span id="pinTime">0:00</span></div>
+          <div class="pinS">Adds a marker on the video timeline you can jump back to</div></div>
+        <button class="sw" id="pinSw" aria-label="Pin to timestamp"></button>
+      </div>
+    </div>
+    <div class="edF">
+      <button class="btn danger" id="edDel" style="display:none">Delete</button>
+      <button class="btn sec" id="edCancel">Cancel</button>
+      <button class="btn pri" id="edSave">Save note</button>
+    </div>
+  </div>
+</div>
+
+<div class="fx" id="fx"></div>
+<div class="toast" id="toast"><div class="ti" id="toastIco">⭐</div>
+  <div><b id="toastT">Done</b><span id="toastS"></span></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CFT=['#FFB020','#6D28F5','#10B981','#3B82F6','#F43F5E','#FFC53D'];
+const fx=$('#fx');
+let XP=4250;
+const DUR=720;
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const toSec=str=>{const[a,b]=str.split(':').map(Number);return a*60+b};
+
+const TOPICS=[
+  {n:'Distance & Displacement',min:15,xp:40,state:'done'},
+  {n:'Speed & Velocity',min:10,xp:40,state:'done'},
+  {n:'Motion in a Straight Line',min:12,xp:40,state:'now',prog:0},
+  {n:'Acceleration',min:14,xp:40,state:'next'}
+];
+const KEYS=[
+  {f:'v = u + at',l:'Final velocity from initial velocity, acceleration and time'},
+  {f:'s = ut + ½at²',l:'Displacement when acceleration is uniform'},
+  {f:'v² = u² + 2as',l:'Links velocity and displacement with no time term'},
+  {f:'speed = d ÷ t',l:'Average speed is total distance over total time'}
+];
+const BEATS=[
+  {t:'0:00',n:'Distance vs displacement',s:'Why one is a scalar and the other a vector, with a there-and-back example.'},
+  {t:'3:10',n:'Uniform vs non-uniform motion',s:'Equal distances in equal intervals — and what breaks that.'},
+  {t:'5:40',n:'The three equations',s:'Where each one comes from, and which to reach for in a problem.'},
+  {t:'8:20',n:'Velocity–time graphs',s:'Slope is acceleration, area under the line is displacement.'},
+  {t:'10:30',n:'Worked board question',s:'A full 3-mark solution written the way an examiner wants it.'}
+];
+const TRANSCRIPT=[
+  {t:'0:00',x:'If you walk 3 metres forward and 3 metres back, you have covered a distance of 6 metres — but your displacement is zero. That difference is the whole idea behind this topic.'},
+  {t:'0:26',x:'Distance is a scalar: it only has size. Displacement is a vector: it has size and direction, and it is measured in a straight line from start to finish.'},
+  {t:'3:10',x:'Motion is uniform when the body covers equal distances in equal intervals of time. The moment those intervals stop matching, the motion is non-uniform.'},
+  {t:'5:40',x:'The first equation of motion, v equals u plus a t, comes straight from the definition of acceleration as change in velocity over time.'},
+  {t:'8:20',x:'On a velocity–time graph, the slope of the line gives you acceleration, and the area underneath gives you displacement. Two answers from one picture.'},
+  {t:'10:30',x:'Here is a three-mark board question. Write the given values first, then the equation, then substitute. Examiners give marks for each of those steps.'}
+];
+const QS=[
+  {q:'A car travels 100 m in 20 s. Its average speed is:',o:['2 m/s','5 m/s','20 m/s','80 m/s'],a:1,
+   w:'Average speed = total distance ÷ total time = 100 ÷ 20 = <b>5 m/s</b>. This is speed, not velocity — no direction involved.'},
+  {q:'Which of these is a vector quantity?',o:['Distance','Speed','Displacement','Time'],a:2,
+   w:'<b>Displacement</b> has magnitude and direction, so it is a vector. Distance, speed and time are scalars — size only.'},
+  {q:'A body starts from rest and accelerates at 2 m/s². Its velocity after 5 s is:',
+   o:['2 m/s','5 m/s','10 m/s','25 m/s'],a:2,
+   w:'Use v = u + at. From rest means u = 0, so v = 0 + (2)(5) = <b>10 m/s</b>.'}
+];
+
+/* ═══════════ NOTES — real CRUD ═══════════ */
+const SUBJ=[
+  {n:'Physics',c:'--phy',cl:'--phyL'},{n:'Chemistry',c:'--che',cl:'--cheL'},
+  {n:'Maths',c:'--mat',cl:'--matL'},{n:'Biology',c:'--bio',cl:'--bioL'}
+];
+const KINDS=['Formula','Concept','Question','Reminder'];
+let NOTES=[
+  {id:1,kind:'Formula',subj:'Physics',title:'Equations of motion',here:1,pin:340,
+   body:'v = u + at\ns = ut + ½at²\nv² = u² + 2as',date:'Today'},
+  {id:2,kind:'Concept',subj:'Physics',title:'Distance vs displacement',here:1,pin:20,plain:1,
+   body:'Distance = scalar, whole path length.\nDisplacement = vector, straight line start → finish.\nThere-and-back: distance 6 m, displacement 0.',date:'Today'},
+  {id:3,kind:'Formula',subj:'Chemistry',title:'Mole concept',here:0,pin:null,
+   body:'n = m / M\nN = n × Nₐ\nNₐ = 6.022 × 10²³',date:'2 days ago'},
+  {id:4,kind:'Concept',subj:'Biology',title:'Cell division stages',here:0,pin:null,plain:1,
+   body:'Prophase → Metaphase → Anaphase → Telophase',date:'5 days ago'}
+];
+let nid=5, nFilter='here', editing=null;
+const ED={kind:'Formula',subj:'Physics',pin:false};
+
+function renderNotes(){
+  const rows=NOTES.filter(n=>nFilter==='all'||n.here);
+  $('#nCount').textContent=rows.length;
+  if(!rows.length){
+    $('#nList').innerHTML=`<div class="nEmpty">No notes on this lesson yet.<br>
+      Hit <b>Note here</b> under the video to save one at the exact second it made sense.</div>`;
+    renderMarks(); return;
+  }
+  $('#nList').innerHTML=rows.map(n=>{
+    const s=SUBJ.find(x=>x.n===n.subj)||SUBJ[0];
+    return `<article class="note" style="--nc:var(${s.c});--ncl:var(${s.cl})" data-id="${n.id}">
+      <div class="nHd">
+        <span class="nKind">${n.kind}</span>
+        <span class="nSub">${n.subj}</span>
+        ${n.pin!=null?`<button class="nPin" data-jump="${n.pin}">📌 ${fmt(n.pin)}</button>`:''}
+      </div>
+      <div class="nT">${esc(n.title)}</div>
+      <div class="nBody${n.plain?' plain':''}">${esc(n.body)}</div>
+      <div class="nFoot">
+        <button class="nAct" data-edit="${n.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Edit</button>
+        <button class="nAct del" data-del="${n.id}">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M6 7l1 13h10l1-13"/></svg>Delete</button>
+        <span class="nDate">${n.date}</span>
+      </div>
+    </article>`}).join('');
+  renderMarks();
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+$('#nSeg').onclick=e=>{const b=e.target.closest('button'); if(!b) return;
+  $$('#nSeg button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  nFilter=b.dataset.f; renderNotes()};
+
+$('#nList').addEventListener('click',e=>{
+  const jump=e.target.closest('[data-jump]');
+  if(jump){ if(completed) return toast('✓','Video finished','Replay from the topic list to jump back');
+    t=+jump.dataset.jump; paint(); play(); return toast('📌','Jumped to '+fmt(t),'Playing from your note') }
+  const ed=e.target.closest('[data-edit]');
+  if(ed) return openEditor(NOTES.find(n=>n.id===+ed.dataset.edit));
+  const del=e.target.closest('[data-del]');
+  if(del){ const n=NOTES.find(x=>x.id===+del.dataset.del);
+    NOTES=NOTES.filter(x=>x.id!==n.id); renderNotes();
+    toast('🗑️','Note deleted',esc(n.title)) }
+});
+
+/* ── editor ── */
+function openEditor(note,atTime){
+  editing=note||null;
+  $('#edTitle').textContent=note?'Edit note':'New note';
+  $('#edSub').textContent='Kinematics · Motion in a Straight Line';
+  ED.kind=note?note.kind:'Formula';
+  ED.subj=note?note.subj:'Physics';
+  ED.pin = note ? note.pin!=null : (atTime!=null);
+  const pinAt = note && note.pin!=null ? note.pin : (atTime!=null?atTime:Math.floor(t));
+  $('#pinTime').textContent=fmt(pinAt);
+  $('#ed').dataset.pinAt=pinAt;
+  $('#edT').value=note?note.title:'';
+  $('#edB').value=note?note.body:'';
+  $('#edDel').style.display=note?'':'none';
+  paintChips();
+  $('#pinSw').classList.toggle('on',ED.pin);
+  $('#ed').classList.add('on');
+  document.body.style.overflow='hidden';
+  setTimeout(()=>$('#edT').focus(),120);
+}
+function closeEditor(){ $('#ed').classList.remove('on'); document.body.style.overflow=''; editing=null }
+function paintChips(){
+  $('#edKind').innerHTML=KINDS.map(k=>
+    `<button class="chip${k===ED.kind?' on':''}" data-k="${k}">${k}</button>`).join('');
+  $('#edSubj').innerHTML=SUBJ.map(s=>
+    `<button class="chip sub${s.n===ED.subj?' on':''}" style="--sc:var(${s.c})" data-s="${s.n}">${s.n}</button>`).join('');
+}
+$('#edKind').onclick=e=>{const b=e.target.closest('.chip'); if(!b)return; ED.kind=b.dataset.k; paintChips()};
+$('#edSubj').onclick=e=>{const b=e.target.closest('.chip'); if(!b)return; ED.subj=b.dataset.s; paintChips()};
+$('#pinSw').onclick=()=>{ED.pin=!ED.pin; $('#pinSw').classList.toggle('on',ED.pin)};
+$('#edX').onclick=closeEditor;
+$('#edCancel').onclick=closeEditor;
+$('#ed').addEventListener('click',e=>{ if(e.target.id==='ed') closeEditor() });
+$('#edDel').onclick=()=>{
+  if(!editing) return;
+  NOTES=NOTES.filter(x=>x.id!==editing.id);
+  const ttl=editing.title; closeEditor(); renderNotes();
+  toast('🗑️','Note deleted',ttl);
+};
+$('#edSave').onclick=()=>{
+  const title=$('#edT').value.trim(), body=$('#edB').value.trim();
+  if(!title && !body){ $('#edT').focus(); return toast('✏️','Nothing to save','Give it a title or some content first') }
+  const pin=ED.pin?+$('#ed').dataset.pinAt:null;
+  const plain=ED.kind!=='Formula';
+  if(editing){
+    Object.assign(editing,{kind:ED.kind,subj:ED.subj,title:title||'Untitled',body,pin,plain,date:'Today'});
+    closeEditor(); renderNotes(); toast('✅','Note updated',editing.title);
+  }else{
+    const n={id:nid++,kind:ED.kind,subj:ED.subj,title:title||'Untitled',body,pin,plain,
+             here:ED.subj==='Physics'?1:0,date:'Today'};
+    NOTES.unshift(n);
+    if(!n.here && nFilter==='here'){ nFilter='all';
+      $$('#nSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='all')) }
+    closeEditor(); renderNotes();
+    burst(innerWidth-160,220,20);
+    toast('📝','Note saved',pin!=null?`Pinned to ${fmt(pin)} on the timeline`:'Added to this chapter');
+  }
+};
+$('#addNote').onclick=()=>openEditor(null,null);
+$('#noteHere').onclick=()=>{ if(playing) pause(); openEditor(null,Math.floor(t)) };
+renderNotes();
+
+/* ═══════════ CHAPTER TRACK ═══════════ */
+function renderTrack(){
+  const done=TOPICS.filter(x=>x.state==='done').length;
+  $('#track').innerHTML=TOPICS.map((x,i)=>`<button class="tp ${x.state}" data-i="${i}">
+      <span class="tpN">${x.state==='done'?'✓':i+1}</span>
+      <span class="tpB"><span class="tpT">${x.n}</span>
+        <span class="tpM">${x.min} min · <b class="tpXP">+${x.xp} XP</b></span>
+        ${x.state==='now'?`<span class="tpBar"><i style="width:${x.prog||0}%"></i></span>`:''}
+      </span></button>`).join('')
+    +`<button class="boss ${done>=3?'':'lock'}" id="bossBtn">
+        <span class="bossI">${done>=3?'⚡':'🔒'}</span>
+        <span style="flex:1"><span class="bossT">The Kinematics Gate</span>
+          <span class="bossS">${done>=3?'One topic left — then the boss opens':'Finish all 4 topics to challenge it'}</span>
+          <span class="bossB"><i style="width:${Math.round(done/4*100)}%"></i></span></span></button>`;
+}
+renderTrack();
+$('#track').addEventListener('click',e=>{
+  const b=e.target.closest('.tp');
+  if(b){const x=TOPICS[+b.dataset.i];
+    return toast(x.state==='done'?'✓':'▶',x.n,
+      x.state==='done'?'Already done — rewatch any time':
+      x.state==='now'?'You are here':`${x.min} min · +${x.xp} XP`)}
+  if(e.target.closest('#bossBtn')){
+    const done=TOPICS.filter(x=>x.state==='done').length;
+    if(done>=3){ location.href='grandprix_v2.html'; return; }
+    toast('🔒','The Kinematics Gate',`${4-done} topics still to go`)}
+});
+
+/* ═══════════ PLAYER ═══════════ */
+let t=0, playing=false, rate=1, timer=null, completed=false;
+function renderMarks(){
+  const beats=BEATS.map(b=>{const p=toSec(b.t)/DUR*100;
+    return `<i class="mk" style="left:${p}%"></i>
+            <span class="mkLab" data-p="${p}" style="left:${p}%">${b.t} · ${b.n}</span>`}).join('');
+  const pins=NOTES.filter(n=>n.pin!=null).map(n=>{const p=n.pin/DUR*100;
+    return `<button class="mkNote" style="left:${p}%" data-jump="${n.pin}" title="${esc(n.title)}">📌</button>`}).join('');
+  $('#marks').innerHTML=beats+pins;
+}
+function paint(){
+  const p=t/DUR*100;
+  $('#scrubF').style.width=p+'%';
+  $('#scrubK').style.left=p+'%';
+  $('#tNow').textContent=fmt(t);
+  TOPICS[2].prog=Math.round(p);
+  const bar=$('#track .tp.now .tpBar i'); if(bar) bar.style.width=p+'%';
+  const pct=Math.round((2+p/100)/4*100);
+  $('#chPct').textContent=pct+'%';
+  $('#chRing').style.strokeDashoffset=(119.4-119.4*pct/100).toFixed(1);
+  const cur=[...TRANSCRIPT].reverse().find(r=>toSec(r.t)<=t);
+  $$('#trList .tr').forEach(el=>el.classList.toggle('on',cur&&el.dataset.t===cur.t));
+}
+function play(){
+  if(completed) return;
+  playing=true;
+  $('#bigPlay').classList.add('playing');
+  $('#playIco').innerHTML='<path d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/>';
+  clearInterval(timer);
+  timer=setInterval(()=>{ t+=1.2*rate;
+    if(t>=DUR){t=DUR;paint();finish();return} paint() },100);
+}
+function pause(){
+  playing=false; clearInterval(timer);
+  $('#bigPlay').classList.remove('playing');
+  $('#playIco').innerHTML='<path d="M8 5.4v13.2l11-6.6z"/>';
+}
+function toggle(){ playing?pause():play() }
+$('#bigPlay').onclick=toggle;
+$('#playBtn').onclick=toggle;
+$('#backBtn').onclick=()=>{t=Math.max(0,t-10);paint()};
+$('#scrub').onclick=e=>{
+  if(e.target.closest('.mkNote')) return;
+  const r=e.currentTarget.getBoundingClientRect();
+  t=Math.max(0,Math.min(DUR,(e.clientX-r.left)/r.width*DUR)); paint();
+};
+$('#scrub').addEventListener('click',e=>{
+  const j=e.target.closest('.mkNote'); if(!j) return;
+  e.stopPropagation();
+  if(completed) return toast('✓','Video finished','Replay from the topic list');
+  t=+j.dataset.jump; paint(); play(); toast('📌','Jumped to '+fmt(t),'Playing from your note');
+});
+$('#scrub').addEventListener('mousemove',e=>{
+  const r=e.currentTarget.getBoundingClientRect();
+  const p=(e.clientX-r.left)/r.width*100;
+  $$('.mkLab').forEach(l=>l.classList.toggle('near',Math.abs(+l.dataset.p-p)<6));
+});
+$('#spd').onclick=e=>{const b=e.target.closest('button'); if(!b)return;
+  $$('#spd button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+  rate=+b.dataset.s; if(playing){pause();play()}
+  toast('⏩','Speed '+b.dataset.s+'×','Applies to every video from now on')};
+$('#ccBtn').onclick=()=>toast('💬','Captions on','English · Hindi also available');
+
+/* ── FULLSCREEN — real API, with a maximise fallback when framed ── */
+const player=$('#player');
+function fsOn(){ return document.fullscreenElement===player || player.classList.contains('max') }
+function paintFS(){
+  $('#fsIco').innerHTML = fsOn()
+    ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'
+    : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>';
+}
+function toggleFS(){
+  if(fsOn()){
+    if(document.fullscreenElement) (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    player.classList.remove('max'); document.body.style.overflow='';
+    paintFS(); return;
+  }
+  const req=player.requestFullscreen||player.webkitRequestFullscreen;
+  if(req){
+    const p=req.call(player);
+    if(p&&p.catch) p.catch(()=>{ player.classList.add('max'); document.body.style.overflow='hidden'; paintFS() });
+  }else{ player.classList.add('max'); document.body.style.overflow='hidden' }
+  paintFS();
+}
+$('#fsBtn').onclick=toggleFS;
+document.addEventListener('fullscreenchange',paintFS);
+document.addEventListener('webkitfullscreenchange',paintFS);
+
+function finish(){
+  pause(); completed=true;
+  TOPICS[2].state='done'; TOPICS[3].state='now'; TOPICS[3].prog=0;
+  $('#pStage').style.display='none';
+  $('#pCtl').style.display='none';
+  $('#doneCard').classList.add('on');
+  $('#vidN').innerHTML='10<small>/10</small>';
+  renderTrack();
+  XP+=40; countTo($('#xpN'),XP,700);
+  if(!RM){ burst(innerWidth/2,innerHeight/2.6,52);
+    setTimeout(()=>burst(innerWidth/2.6,innerHeight/2.3,26),240);
+    setTimeout(()=>burst(innerWidth/1.6,innerHeight/2.3,26),400) }
+  toast('🎉','Topic complete','+40 XP · one topic left before the boss');
+}
+$('#doneNext').onclick=()=>toast('▶','Acceleration','14 min · last topic in Kinematics');
+$('#donePractice').onclick=()=>{goPane('pr');startPractice();
+  $('#pp-pr').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+
+/* ═══════════ TABS / CONTENT ═══════════ */
+function goPane(p){
+  $$('.ptab').forEach(x=>x.classList.toggle('on',x.dataset.p===p));
+  $$('.ppane').forEach(x=>x.classList.toggle('on',x.id==='pp-'+p));
+}
+$('#ptabs').onclick=e=>{const b=e.target.closest('.ptab'); if(b) goPane(b.dataset.p)};
+$('#keyG').innerHTML=KEYS.map(k=>`<div class="key"><div class="keyF">${k.f}</div>
+  <div class="keyL">${k.l}</div></div>`).join('');
+$('#beats').innerHTML=BEATS.map(b=>`<button class="beat" data-t="${b.t}">
+  <span class="beatT">${b.t}</span><span class="beatD"></span>
+  <span><span class="beatN">${b.n}</span><span class="beatS">${b.s}</span></span></button>`).join('');
+$('#beats').addEventListener('click',e=>{const b=e.target.closest('.beat'); if(!b)return;
+  if(completed) return toast('✓','Already finished','Rewatch from the topic list any time');
+  t=toSec(b.dataset.t); paint(); play(); toast('▶','Jumped to '+b.dataset.t,'Playing from here')});
+$('#trList').innerHTML=TRANSCRIPT.map(r=>`<button class="tr" data-t="${r.t}">
+  <span class="trT">${r.t}</span><span class="trX">${r.x}</span></button>`).join('');
+$('#trList').addEventListener('click',e=>{const b=e.target.closest('.tr'); if(!b)return;
+  if(completed) return; t=toSec(b.dataset.t); paint(); play()});
+$('#dlTr').onclick=()=>toast('⬇️','Transcript','Saved as a PDF you can revise from');
+
+/* ═══════════ PRACTICE ═══════════ */
+const PR={i:0,right:0,xp:0,locked:false,log:[]};
+function startPractice(){
+  PR.i=0;PR.right=0;PR.xp=0;PR.log=[];
+  $('#prIntro').style.display='none'; $('#prRes').style.display='none';
+  $('#prPlay').style.display=''; paintPR();
+}
+$('#prStart').onclick=startPractice;
+function paintPR(){
+  const q=QS[PR.i]; PR.locked=false;
+  $('#prI').textContent=PR.i+1;
+  $('#prQ').textContent=q.q;
+  $('#prWhy').classList.remove('on');
+  $('#prNext').disabled=true;
+  $('#prNext').textContent=PR.i===QS.length-1?'See result':'Next';
+  $('#prOpts').innerHTML=q.o.map((o,i)=>
+    `<button class="prO" data-i="${i}"><span class="prK">${'ABCD'[i]}</span>${o}</button>`).join('');
+  $('#prDots').innerHTML=QS.map((_,i)=>
+    `<i class="prD ${PR.log[i]===true?'ok':PR.log[i]===false?'no':''}"></i>`).join('');
+}
+$('#prOpts').addEventListener('click',e=>{
+  const b=e.target.closest('.prO'); if(!b||PR.locked) return;
+  PR.locked=true;
+  const q=QS[PR.i], pick=+b.dataset.i, ok=pick===q.a;
+  const opts=$$('#prOpts .prO'); opts.forEach(o=>o.disabled=true);
+  PR.log[PR.i]=ok;
+  if(ok){PR.right++;PR.xp+=10;opts[pick].classList.add('right');
+    const r=opts[pick].getBoundingClientRect(); floatXP(r.right-60,r.top,'+10');
+  }else{opts[pick].classList.add('wrong');opts[q.a].classList.add('right');
+    opts.forEach((o,i)=>{if(i!==pick&&i!==q.a)o.classList.add('dim')})}
+  $('#prDots').innerHTML=QS.map((_,i)=>
+    `<i class="prD ${PR.log[i]===true?'ok':PR.log[i]===false?'no':''}"></i>`).join('');
+  $('#prWhy').innerHTML=(ok?'':`<b>Correct answer: ${'ABCD'[q.a]}.</b> `)+q.w;
+  $('#prWhy').classList.add('on');
+  $('#prRight').textContent=PR.right; $('#prXP').textContent=PR.xp;
+  $('#prNext').disabled=false;
+});
+$('#prNext').onclick=()=>{
+  if(PR.i<QS.length-1){PR.i++;paintPR();return}
+  $('#prPlay').style.display='none'; $('#prRes').style.display='';
+  $('#prResN').textContent=`${PR.right}/${QS.length}`;
+  const pass=PR.right>=2;
+  $('#prResS').textContent=pass
+    ? `Mastered. That's ${PR.xp} XP from the check plus a 30 XP topic bonus.`
+    : "Not quite. The ones you missed come back in tomorrow's drill, so nothing is wasted.";
+  if(pass){XP+=PR.xp+30;countTo($('#xpN'),XP,700);burst(innerWidth/2,innerHeight/2.4,40);
+    toast('🏅','Topic mastered',`+${PR.xp+30} XP · Kinematics is 3 of 4 done`)}
+  else toast('📘','Keep at it','Missed questions return in your next drill');
+};
+$('#prAgain').onclick=startPractice;
+$('#prNextTopic').onclick=()=>toast('▶','Acceleration','14 min · last topic in Kinematics');
+
+/* ═══════════ MISC ═══════════ */
+$('#contBtn').onclick=()=>{ if(!completed){play();return toast('▶','Playing','Motion in a Straight Line · 12 min')}
+  toast('▶','Acceleration','14 min · last topic in Kinematics') };
+$('#pracBtn').onclick=()=>{goPane('pr');startPractice();
+  $('#pp-pr').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})};
+
+function countTo(el,to,dur=1300){
+  if(!el) return;
+  if(RM){el.textContent=to.toLocaleString('en-IN');return}
+  const t0=performance.now();
+  const tick=x=>{const p=Math.min(1,(x-t0)/dur);
+    el.textContent=Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('en-IN');
+    if(p<1) requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
+}
+countTo($('#xpN'),XP); countTo($('#coN'),780);
+const mnB=$('#menuB'); if(mnB) mnB.onclick=()=>$('#sb').classList.toggle('open');
+
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'){
+    if(e.key==='Escape') closeEditor();
+    if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)) $('#edSave').click();
+    return;
+  }
+  if($('#ed').classList.contains('on')){ if(e.key==='Escape') closeEditor(); return }
+  if(e.key===' '){e.preventDefault();toggle()}
+  if(e.key==='f'||e.key==='F') toggleFS();
+  if(e.key==='n'||e.key==='N'){ if(playing) pause(); openEditor(null,Math.floor(t)) }
+  if(e.key==='Escape'&&player.classList.contains('max')) toggleFS();
+  if(e.key==='ArrowLeft'){t=Math.max(0,t-10);paint()}
+  if(e.key==='ArrowRight'){t=Math.min(DUR,t+10);paint()}
+});
+
+function burst(x,y,n=18){
+  if(RM) return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('i'); p.className='cft';
+    const ang=Math.random()*Math.PI*2, dist=44+Math.random()*130;
+    p.style.cssText=`left:${x}px;top:${y}px;background:${CFT[i%CFT.length]};
+      --dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist+58}px;--rot:${Math.random()*720-360}deg;
+      animation:cfall ${700+Math.random()*440}ms cubic-bezier(.2,.7,.3,1) forwards`;
+    fx.appendChild(p); setTimeout(()=>p.remove(),1250);
+  }
+}
+function floatXP(x,y,txt){
+  if(RM) return;
+  const el=document.createElement('div'); el.className='xpF'; el.textContent=txt;
+  el.style.cssText+=`left:${x}px;top:${y}px`;
+  fx.appendChild(el); setTimeout(()=>el.remove(),1300);
+}
+let tT;
+function toast(ico,title,sub){
+  const el=$('#toast');
+  $('#toastIco').textContent=ico; $('#toastT').textContent=title; $('#toastS').textContent=sub;
+  el.classList.add('show'); clearTimeout(tT);
+  tT=setTimeout(()=>el.classList.remove('show'),2900);
+}
+(function(){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;
+    if(el.dataset.w) setTimeout(()=>el.style.width=el.dataset.w,120);
+    io.unobserve(el);
+  }),{threshold:.15});
+  document.querySelectorAll('[data-w]').forEach(el=>io.observe(el));
+})();
+paint(); paintFS();
+setTimeout(()=>toast('⌨️','Shortcuts','Space play · F fullscreen · N note at this second'),2000);
+</script>
+</body>
+</html>
